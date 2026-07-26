@@ -28,6 +28,11 @@ export function useCommitteeChannel(committeeId: string) {
         { event: "*", schema: "public", table: "sessions", filter: `committee_id=eq.${committeeId}` },
         () => router.refresh()
       )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "motions", filter: `committee_id=eq.${committeeId}` },
+        () => router.refresh()
+      )
       .subscribe();
 
     return () => {

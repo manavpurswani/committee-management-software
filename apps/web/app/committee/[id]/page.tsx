@@ -4,6 +4,9 @@ import { requireCommitteeAccess } from "@/lib/auth/committee-access";
 import type { Database } from "@/lib/supabase/database.types";
 
 type Session = Database["public"]["Tables"]["sessions"]["Row"];
+type Motion = Database["public"]["Tables"]["motions"]["Row"] & {
+  delegateName: string | null;
+};
 
 export default async function CommitteeFloorPage({
   params,
@@ -37,11 +40,15 @@ export default async function CommitteeFloorPage({
 
   let speakers: SpeakerRow[] = [];
 
-  if (session) {
+  const currentListType =
+    session?.mode === "gsl" ? "gsl" : session?.mode === "moderated_caucus" ? "moderated_caucus" : null;
+
+  if (session && currentListType) {
     const { data: speakerRows } = await supabase
       .from("speakers_list")
       .select("*")
       .eq("session_id", session.id)
+      .eq("list_type", currentListType)
       .in("status", ["waiting", "speaking"]);
 
     const delegateIds = (speakerRows ?? [])
@@ -59,8 +66,36 @@ export default async function CommitteeFloorPage({
     }));
   }
 
+  const { data: motionRows } = await supabase
+    .from("motions")
+    .select("*")
+    .eq("committee_id", id)
+    .order("created_at", { ascending: true });
+
+  const motionDelegateIds = (motionRows ?? [])
+    .map((row) => row.delegate_id)
+    .filter((value): value is string => Boolean(value));
+
+  const { data: motionUserRows } =
+    motionDelegateIds.length > 0
+      ? await supabase.from("users").select("id, display_name").in("id", motionDelegateIds)
+      : { data: [] };
+
+  const motions: Motion[] = (motionRows ?? []).map((row) => ({
+    ...row,
+    delegateName: motionUserRows?.find((u) => u.id === row.delegate_id)?.display_name ?? null,
+  }));
+
   if (membership.role === "chair" && session) {
-    return <ChairQueueView committeeId={id} session={session} speakers={speakers} />;
+    return (
+      <ChairQueueView
+        committeeId={id}
+        chairId={appUserId}
+        session={session}
+        speakers={speakers}
+        motions={motions}
+      />
+    );
   }
 
   return (
@@ -68,6 +103,7 @@ export default async function CommitteeFloorPage({
       committeeId={id}
       session={session}
       speakers={speakers}
+      motions={motions}
       currentUserId={appUserId}
       canJoin={membership.role === "delegate"}
     />

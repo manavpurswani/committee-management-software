@@ -206,6 +206,7 @@ export interface Database {
           total_time_seconds: number | null;
           status: string;
           started_at: string;
+          mode_started_at: string;
           ended_at: string | null;
         };
         Insert: Partial<Database["public"]["Tables"]["sessions"]["Row"]> & {
