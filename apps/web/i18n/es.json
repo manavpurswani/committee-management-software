@@ -218,6 +218,22 @@
     "hold": "Mantener en espera",
     "deny": "Denegar"
   },
+  "documents": {
+    "title": "Documentos",
+    "connectDrive": "Conectar Google Drive",
+    "driveConnected": "Google Drive conectado",
+    "empty": "Todavía no se subió ningún documento.",
+    "titleLabel": "Título",
+    "typeLabel": "Tipo",
+    "fileLabel": "Archivo",
+    "upload": "Subir",
+    "errorGeneric": "Algo salió mal. Intentá de nuevo.",
+    "errorReauth": "Hay que reconectar Google Drive — pedile a tu chair que lo reconecte desde esta página.",
+    "type_resolution": "Resolución",
+    "type_amendment": "Enmienda",
+    "type_position_paper": "Documento de posición",
+    "type_other": "Otro"
+  },
   "join": {
     "title": "Unirte a un comité",
     "subtitle": "Te invitaron con un código de acceso abierto. Agregá tu delegación si la sabés — un chair también puede asignarla después.",

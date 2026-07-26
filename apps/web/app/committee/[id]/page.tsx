@@ -2,6 +2,7 @@ import type { AttendanceMember } from "@/components/attendance-panel";
 import { ChairQueueView, type SpeakerRow } from "@/components/chair-queue-view";
 import { DelegateQueueView } from "@/components/delegate-queue-view";
 import { requireCommitteeAccess } from "@/lib/auth/committee-access";
+import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import type { Database } from "@/lib/supabase/database.types";
 
 type Session = Database["public"]["Tables"]["sessions"]["Row"];
@@ -10,6 +11,9 @@ type Motion = Database["public"]["Tables"]["motions"]["Row"] & {
 };
 type Request = Database["public"]["Tables"]["requests"]["Row"] & {
   delegateName: string | null;
+};
+type Document = Database["public"]["Tables"]["documents"]["Row"] & {
+  uploaderName: string | null;
 };
 
 export default async function CommitteeFloorPage({
@@ -158,6 +162,37 @@ export default async function CommitteeFloorPage({
     delegateName: requestUserRows?.find((u) => u.id === row.delegate_id)?.display_name ?? null,
   }));
 
+  // drive_links is only readable by its own chair under RLS, so checking
+  // whether a link exists at all (needed by every role to decide whether
+  // to show the upload form) has to go through the service-role client —
+  // it's still just an existence check, never exposing the token itself.
+  const { data: driveLink } = await createServiceRoleClient()
+    .from("drive_links")
+    .select("committee_id")
+    .eq("committee_id", id)
+    .maybeSingle();
+  const driveConnected = Boolean(driveLink);
+
+  const { data: documentRows } = await supabase
+    .from("documents")
+    .select("*")
+    .eq("committee_id", id)
+    .order("created_at", { ascending: false });
+
+  const documentUploaderIds = (documentRows ?? [])
+    .map((row) => row.uploaded_by)
+    .filter((value): value is string => Boolean(value));
+
+  const { data: documentUserRows } =
+    documentUploaderIds.length > 0
+      ? await supabase.from("users").select("id, display_name").in("id", documentUploaderIds)
+      : { data: [] };
+
+  const documents: Document[] = (documentRows ?? []).map((row) => ({
+    ...row,
+    uploaderName: documentUserRows?.find((u) => u.id === row.uploaded_by)?.display_name ?? null,
+  }));
+
   if (membership.role === "chair" && session) {
     return (
       <ChairQueueView
@@ -171,6 +206,8 @@ export default async function CommitteeFloorPage({
         attendanceMembers={attendanceMembers}
         sessionDate={sessionDate}
         requests={requests}
+        documents={documents}
+        driveConnected={driveConnected}
       />
     );
   }
@@ -184,6 +221,8 @@ export default async function CommitteeFloorPage({
       activeVoteMotion={activeVoteMotion}
       votes={voteRows ?? []}
       requests={requests}
+      documents={documents}
+      driveConnected={driveConnected}
       currentUserId={appUserId}
       canJoin={membership.role === "delegate"}
     />

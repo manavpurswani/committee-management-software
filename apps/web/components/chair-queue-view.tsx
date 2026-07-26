@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AttendancePanel, type AttendanceMember } from "@/components/attendance-panel";
+import { DocumentsPanel } from "@/components/documents-panel";
 import { ModeTimer } from "@/components/mode-timer";
 import { MotionsQueue } from "@/components/motions-queue";
 import { RequestsPanel } from "@/components/requests-panel";
@@ -21,6 +22,9 @@ type Vote = Database["public"]["Tables"]["votes"]["Row"];
 type Request = Database["public"]["Tables"]["requests"]["Row"] & {
   delegateName: string | null;
 };
+type Document = Database["public"]["Tables"]["documents"]["Row"] & {
+  uploaderName: string | null;
+};
 
 export type SpeakerRow = Database["public"]["Tables"]["speakers_list"]["Row"] & {
   displayName: string | null;
@@ -37,6 +41,8 @@ export function ChairQueueView({
   attendanceMembers,
   sessionDate,
   requests,
+  documents,
+  driveConnected,
 }: {
   committeeId: string;
   chairId: string;
@@ -48,6 +54,8 @@ export function ChairQueueView({
   attendanceMembers: AttendanceMember[];
   sessionDate: string;
   requests: Request[];
+  documents: Document[];
+  driveConnected: boolean;
 }) {
   const t = useTranslations("queue");
   const router = useRouter();
@@ -226,6 +234,13 @@ export function ChairQueueView({
       />
 
       <AttendancePanel committeeId={committeeId} sessionDate={sessionDate} members={attendanceMembers} />
+
+      <DocumentsPanel
+        committeeId={committeeId}
+        documents={documents}
+        driveConnected={driveConnected}
+        isChair
+      />
     </div>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
+import { DocumentsPanel } from "@/components/documents-panel";
 import { ModeTimer } from "@/components/mode-timer";
 import { RaiseMotionForm } from "@/components/raise-motion-form";
 import { RequestsPanel } from "@/components/requests-panel";
@@ -20,6 +21,9 @@ type Vote = Database["public"]["Tables"]["votes"]["Row"];
 type Request = Database["public"]["Tables"]["requests"]["Row"] & {
   delegateName: string | null;
 };
+type Document = Database["public"]["Tables"]["documents"]["Row"] & {
+  uploaderName: string | null;
+};
 
 export function DelegateQueueView({
   committeeId,
@@ -29,6 +33,8 @@ export function DelegateQueueView({
   activeVoteMotion,
   votes,
   requests,
+  documents,
+  driveConnected,
   currentUserId,
   canJoin,
 }: {
@@ -39,6 +45,8 @@ export function DelegateQueueView({
   activeVoteMotion: Motion | null;
   votes: Vote[];
   requests: Request[];
+  documents: Document[];
+  driveConnected: boolean;
   currentUserId: string;
   canJoin: boolean;
 }) {
@@ -209,6 +217,13 @@ export function DelegateQueueView({
         currentUserId={currentUserId}
         requests={requests}
         canRequest={canJoin}
+        isChair={false}
+      />
+
+      <DocumentsPanel
+        committeeId={committeeId}
+        documents={documents}
+        driveConnected={driveConnected}
         isChair={false}
       />
     </div>

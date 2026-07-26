@@ -218,6 +218,22 @@
     "hold": "Hold",
     "deny": "Deny"
   },
+  "documents": {
+    "title": "Documents",
+    "connectDrive": "Connect Google Drive",
+    "driveConnected": "Google Drive connected",
+    "empty": "No documents uploaded yet.",
+    "titleLabel": "Title",
+    "typeLabel": "Type",
+    "fileLabel": "File",
+    "upload": "Upload",
+    "errorGeneric": "Something went wrong. Please try again.",
+    "errorReauth": "Google Drive needs to be reconnected — ask your chair to reconnect it from this page.",
+    "type_resolution": "Resolution",
+    "type_amendment": "Amendment",
+    "type_position_paper": "Position paper",
+    "type_other": "Other"
+  },
   "join": {
     "title": "Join a committee",
     "subtitle": "You've been invited using an open join code. Add your delegation if you know it — a chair can also assign it later.",
