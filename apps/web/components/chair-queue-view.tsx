@@ -3,15 +3,22 @@
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { AttendancePanel, type AttendanceMember } from "@/components/attendance-panel";
 import { ModeTimer } from "@/components/mode-timer";
 import { MotionsQueue } from "@/components/motions-queue";
+import { RequestsPanel } from "@/components/requests-panel";
 import { SpeakingTimer } from "@/components/speaking-timer";
+import { VotingPanel } from "@/components/voting-panel";
 import { useCommitteeChannel } from "@/lib/realtime/use-committee-channel";
 import { createClient } from "@/lib/supabase/client";
 import type { Database } from "@/lib/supabase/database.types";
 
 type Session = Database["public"]["Tables"]["sessions"]["Row"];
 type Motion = Database["public"]["Tables"]["motions"]["Row"] & {
+  delegateName: string | null;
+};
+type Vote = Database["public"]["Tables"]["votes"]["Row"];
+type Request = Database["public"]["Tables"]["requests"]["Row"] & {
   delegateName: string | null;
 };
 
@@ -25,18 +32,28 @@ export function ChairQueueView({
   session,
   speakers,
   motions,
+  activeVoteMotion,
+  votes,
+  attendanceMembers,
+  sessionDate,
+  requests,
 }: {
   committeeId: string;
   chairId: string;
   session: Session;
   speakers: SpeakerRow[];
   motions: Motion[];
+  activeVoteMotion: Motion | null;
+  votes: Vote[];
+  attendanceMembers: AttendanceMember[];
+  sessionDate: string;
+  requests: Request[];
 }) {
   const t = useTranslations("queue");
   const router = useRouter();
   const [speakingSeconds, setSpeakingSeconds] = useState(session.speaking_time_seconds ?? 60);
 
-  useCommitteeChannel(committeeId);
+  useCommitteeChannel(committeeId, activeVoteMotion?.id ?? null);
 
   const waiting = speakers
     .filter((s) => s.status === "waiting")
@@ -77,6 +94,18 @@ export function ChairQueueView({
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6 px-6 py-16">
       <h1 className="text-xl font-semibold">{t("chairTitle")}</h1>
+
+      {activeVoteMotion && (
+        <VotingPanel
+          motion={activeVoteMotion}
+          sessionId={session.id}
+          votes={votes}
+          isChair
+          chairId={chairId}
+          currentUserId={chairId}
+          canVote={false}
+        />
+      )}
 
       {isModerated && (
         <div className="rounded border border-neutral-200 p-4 dark:border-neutral-800">
@@ -187,6 +216,16 @@ export function ChairQueueView({
       )}
 
       <MotionsQueue sessionId={session.id} chairId={chairId} motions={motions} />
+
+      <RequestsPanel
+        committeeId={committeeId}
+        currentUserId={chairId}
+        requests={requests}
+        canRequest={false}
+        isChair
+      />
+
+      <AttendancePanel committeeId={committeeId} sessionDate={sessionDate} members={attendanceMembers} />
     </div>
   );
 }

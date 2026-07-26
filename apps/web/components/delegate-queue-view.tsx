@@ -4,20 +4,31 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { ModeTimer } from "@/components/mode-timer";
 import { RaiseMotionForm } from "@/components/raise-motion-form";
+import { RequestsPanel } from "@/components/requests-panel";
 import { SpeakingTimer } from "@/components/speaking-timer";
+import { VotingPanel } from "@/components/voting-panel";
 import { useCommitteeChannel } from "@/lib/realtime/use-committee-channel";
 import { createClient } from "@/lib/supabase/client";
 import type { Database } from "@/lib/supabase/database.types";
 import type { SpeakerRow } from "@/components/chair-queue-view";
 
 type Session = Database["public"]["Tables"]["sessions"]["Row"];
-type Motion = Database["public"]["Tables"]["motions"]["Row"];
+type Motion = Database["public"]["Tables"]["motions"]["Row"] & {
+  delegateName: string | null;
+};
+type Vote = Database["public"]["Tables"]["votes"]["Row"];
+type Request = Database["public"]["Tables"]["requests"]["Row"] & {
+  delegateName: string | null;
+};
 
 export function DelegateQueueView({
   committeeId,
   session,
   speakers,
   motions,
+  activeVoteMotion,
+  votes,
+  requests,
   currentUserId,
   canJoin,
 }: {
@@ -25,13 +36,16 @@ export function DelegateQueueView({
   session: Session | null;
   speakers: SpeakerRow[];
   motions: Motion[];
+  activeVoteMotion: Motion | null;
+  votes: Vote[];
+  requests: Request[];
   currentUserId: string;
   canJoin: boolean;
 }) {
   const t = useTranslations("queue");
   const router = useRouter();
 
-  useCommitteeChannel(committeeId);
+  useCommitteeChannel(committeeId, activeVoteMotion?.id ?? null);
 
   const waiting = speakers
     .filter((s) => s.status === "waiting")
@@ -81,6 +95,17 @@ export function DelegateQueueView({
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6 px-6 py-16">
       <h1 className="text-xl font-semibold">{t("delegateTitle")}</h1>
+
+      {activeVoteMotion && (
+        <VotingPanel
+          motion={activeVoteMotion}
+          sessionId={session.id}
+          votes={votes}
+          isChair={false}
+          currentUserId={currentUserId}
+          canVote={canJoin}
+        />
+      )}
 
       {isModerated && (
         <div className="rounded border border-neutral-200 p-4 dark:border-neutral-800">
@@ -178,6 +203,14 @@ export function DelegateQueueView({
           myMotions={motions.filter((m) => m.delegate_id === currentUserId)}
         />
       )}
+
+      <RequestsPanel
+        committeeId={committeeId}
+        currentUserId={currentUserId}
+        requests={requests}
+        canRequest={canJoin}
+        isChair={false}
+      />
     </div>
   );
 }

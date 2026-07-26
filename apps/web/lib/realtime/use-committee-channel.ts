@@ -10,13 +10,13 @@ import { createClient } from "@/lib/supabase/client";
 // Postgres RLS still filters what each client's own read queries can see,
 // so a client in a different committee never receives this committee's
 // data even though the channel name itself isn't secret.
-export function useCommitteeChannel(committeeId: string) {
+export function useCommitteeChannel(committeeId: string, activeMotionId?: string | null) {
   const router = useRouter();
 
   useEffect(() => {
     const supabase = createClient();
 
-    const channel = supabase
+    let channel = supabase
       .channel(`committee:${committeeId}`)
       .on(
         "postgres_changes",
@@ -33,10 +33,28 @@ export function useCommitteeChannel(committeeId: string) {
         { event: "*", schema: "public", table: "motions", filter: `committee_id=eq.${committeeId}` },
         () => router.refresh()
       )
-      .subscribe();
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "requests", filter: `committee_id=eq.${committeeId}` },
+        () => router.refresh()
+      );
+
+    // votes has no committee_id column of its own, so it's filtered by the
+    // currently-active motion instead — RLS (via a join back to motions)
+    // still guarantees a client can never receive another committee's
+    // votes even without this filter, but this keeps the noise down.
+    if (activeMotionId) {
+      channel = channel.on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "votes", filter: `motion_id=eq.${activeMotionId}` },
+        () => router.refresh()
+      );
+    }
+
+    channel.subscribe();
 
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [committeeId, router]);
+  }, [committeeId, activeMotionId, router]);
 }

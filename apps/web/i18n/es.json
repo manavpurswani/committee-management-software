@@ -183,6 +183,41 @@
     "status_in_vote": "en votación",
     "status_closed": "cerrada"
   },
+  "attendance": {
+    "title": "Asistencia ({present} presentes, {voting} presentes y votando, de {total})",
+    "empty": "Todavía no hay delegados en el padrón.",
+    "absent": "Ausente",
+    "present": "Presente",
+    "presentAndVoting": "Presente y votando"
+  },
+  "voting": {
+    "title": "Votación en curso",
+    "for": "A favor: {count}",
+    "against": "En contra: {count}",
+    "abstain": "Abstenciones: {count}",
+    "voteFor": "Votar a favor",
+    "voteAgainst": "Votar en contra",
+    "voteAbstain": "Abstenerse",
+    "simpleMajority": "Mayoría simple",
+    "twoThirds": "Dos tercios",
+    "customThreshold": "Umbral personalizado",
+    "passes": "Aprobado",
+    "fails": "No aprobado",
+    "closeVote": "Cerrar votación"
+  },
+  "requests": {
+    "title": "Solicitudes",
+    "queueTitle": "Solicitudes ({count})",
+    "queueEmpty": "No hay solicitudes pendientes.",
+    "pendingNotice": "Tu solicitud está pendiente con el chair.",
+    "type_bathroom": "Ir al baño",
+    "type_point_of_information": "Punto de información",
+    "type_chair_assistance": "Asistencia del chair",
+    "type_other": "Otro",
+    "approve": "Aprobar",
+    "hold": "Mantener en espera",
+    "deny": "Denegar"
+  },
   "join": {
     "title": "Unirte a un comité",
     "subtitle": "Te invitaron con un código de acceso abierto. Agregá tu delegación si la sabés — un chair también puede asignarla después.",

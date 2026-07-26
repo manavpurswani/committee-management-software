@@ -183,6 +183,41 @@
     "status_in_vote": "in vote",
     "status_closed": "closed"
   },
+  "attendance": {
+    "title": "Attendance ({present} present, {voting} present & voting, of {total})",
+    "empty": "No delegates on the roster yet.",
+    "absent": "Absent",
+    "present": "Present",
+    "presentAndVoting": "Present & voting"
+  },
+  "voting": {
+    "title": "Vote in progress",
+    "for": "For: {count}",
+    "against": "Against: {count}",
+    "abstain": "Abstain: {count}",
+    "voteFor": "Vote for",
+    "voteAgainst": "Vote against",
+    "voteAbstain": "Abstain",
+    "simpleMajority": "Simple majority",
+    "twoThirds": "Two-thirds",
+    "customThreshold": "Custom threshold",
+    "passes": "Passes",
+    "fails": "Fails",
+    "closeVote": "Close vote"
+  },
+  "requests": {
+    "title": "Requests",
+    "queueTitle": "Requests ({count})",
+    "queueEmpty": "No pending requests.",
+    "pendingNotice": "Your request is pending with the chair.",
+    "type_bathroom": "Bathroom break",
+    "type_point_of_information": "Point of information",
+    "type_chair_assistance": "Chair assistance",
+    "type_other": "Other",
+    "approve": "Approve",
+    "hold": "Hold",
+    "deny": "Deny"
+  },
   "join": {
     "title": "Join a committee",
     "subtitle": "You've been invited using an open join code. Add your delegation if you know it — a chair can also assign it later.",

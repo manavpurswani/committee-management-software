@@ -61,11 +61,16 @@ export function MotionsQueue({
   async function handleResolve(motion: Motion, approve: boolean) {
     const supabase = createClient();
     const now = new Date().toISOString();
+    const isVoteMotion =
+      motion.motion_type === "vote_on_resolution" || motion.motion_type === "vote_on_amendment";
 
     await supabase
       .from("motions")
       .update({
-        status: approve ? "approved" : "rejected",
+        // Vote motions become the active vote (status 'in_vote') rather
+        // than a plain 'approved' — that's what marks which motion the
+        // voting panel is currently tallying.
+        status: approve ? (isVoteMotion ? "in_vote" : "approved") : "rejected",
         resolved_at: now,
         resolved_by: chairId,
       })
