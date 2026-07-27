@@ -14,7 +14,7 @@ export async function requireCommitteeAccess(committeeId: string) {
 
   const { data: appUser } = await supabase
     .from("users")
-    .select("id")
+    .select("id, display_name")
     .eq("auth_user_id", authUser.id)
     .single();
 
@@ -43,5 +43,11 @@ export async function requireCommitteeAccess(committeeId: string) {
     notFound();
   }
 
-  return { supabase, appUserId: appUser.id, membership, committee };
+  return {
+    supabase,
+    appUserId: appUser.id,
+    appUserDisplayName: appUser.display_name,
+    membership,
+    committee,
+  };
 }

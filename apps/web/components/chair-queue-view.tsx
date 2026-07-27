@@ -4,6 +4,8 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AttendancePanel, type AttendanceMember } from "@/components/attendance-panel";
+import { ChairPresenceIndicator } from "@/components/chair-presence-indicator";
+import { CommitteeAnnouncements } from "@/components/committee-announcements";
 import { DocumentsPanel } from "@/components/documents-panel";
 import { ModeTimer } from "@/components/mode-timer";
 import { MotionsQueue } from "@/components/motions-queue";
@@ -25,6 +27,7 @@ type Request = Database["public"]["Tables"]["requests"]["Row"] & {
 type Document = Database["public"]["Tables"]["documents"]["Row"] & {
   uploaderName: string | null;
 };
+type Announcement = Database["public"]["Tables"]["announcements"]["Row"];
 
 export type SpeakerRow = Database["public"]["Tables"]["speakers_list"]["Row"] & {
   displayName: string | null;
@@ -33,6 +36,7 @@ export type SpeakerRow = Database["public"]["Tables"]["speakers_list"]["Row"] & 
 export function ChairQueueView({
   committeeId,
   chairId,
+  chairDisplayName,
   session,
   speakers,
   motions,
@@ -43,9 +47,12 @@ export function ChairQueueView({
   requests,
   documents,
   driveConnected,
+  announcements,
+  conferenceId,
 }: {
   committeeId: string;
   chairId: string;
+  chairDisplayName: string | null;
   session: Session;
   speakers: SpeakerRow[];
   motions: Motion[];
@@ -56,12 +63,19 @@ export function ChairQueueView({
   requests: Request[];
   documents: Document[];
   driveConnected: boolean;
+  announcements: Announcement[];
+  conferenceId: string;
 }) {
   const t = useTranslations("queue");
   const router = useRouter();
   const [speakingSeconds, setSpeakingSeconds] = useState(session.speaking_time_seconds ?? 60);
 
-  useCommitteeChannel(committeeId, activeVoteMotion?.id ?? null);
+  const presentUsers = useCommitteeChannel(committeeId, activeVoteMotion?.id ?? null, {
+    userId: chairId,
+    displayName: chairDisplayName ?? "",
+    role: "chair",
+  });
+  const presentChairs = presentUsers.filter((user) => user.role === "chair");
 
   const waiting = speakers
     .filter((s) => s.status === "waiting")
@@ -101,7 +115,19 @@ export function ChairQueueView({
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6 px-6 py-16">
-      <h1 className="text-xl font-semibold">{t("chairTitle")}</h1>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-xl font-semibold">{t("chairTitle")}</h1>
+        <ChairPresenceIndicator chairs={presentChairs} currentUserId={chairId} />
+      </div>
+
+      <a
+        href={`/committee/${committeeId}/display`}
+        target="_blank"
+        rel="noreferrer"
+        className="self-start text-sm text-neutral-500 underline"
+      >
+        {t("openDisplayMode")}
+      </a>
 
       {activeVoteMotion && (
         <VotingPanel
@@ -239,6 +265,13 @@ export function ChairQueueView({
         committeeId={committeeId}
         documents={documents}
         driveConnected={driveConnected}
+        isChair
+      />
+
+      <CommitteeAnnouncements
+        committeeId={committeeId}
+        conferenceId={conferenceId}
+        announcements={announcements}
         isChair
       />
     </div>

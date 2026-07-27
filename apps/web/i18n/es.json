@@ -58,7 +58,9 @@
     "tabCommittees": "Comités",
     "tabRooms": "Salas",
     "tabSchedule": "Cronograma",
-    "tabRoster": "Padrón"
+    "tabRoster": "Padrón",
+    "tabDashboard": "Panel",
+    "tabAnnouncements": "Anuncios"
   },
   "rooms": {
     "nameLabel": "Nombre de la sala",
@@ -147,7 +149,10 @@
     "moderatedCaucusLabel": "Caucus moderado",
     "unmoderatedCaucusLabel": "Caucus no moderado",
     "yourHandRaised": "Tu mano está levantada.",
-    "raiseHand": "Levantar la mano"
+    "raiseHand": "Levantar la mano",
+    "onlineNow": "Conectados ahora:",
+    "you": "vos",
+    "openDisplayMode": "Abrir modo pantalla (para el proyector de la sala)"
   },
   "motions": {
     "raiseTitle": "Plantear un punto o moción",
@@ -233,6 +238,40 @@
     "type_amendment": "Enmienda",
     "type_position_paper": "Documento de posición",
     "type_other": "Otro"
+  },
+  "dashboard": {
+    "empty": "Todavía no hay comités en esta conferencia.",
+    "speakersWaiting": "{count} oradores esperando",
+    "pendingRequests": "{count} solicitudes pendientes",
+    "stuckFlag": "necesita atención",
+    "mode_none": "No iniciado",
+    "mode_gsl": "Lista general de oradores",
+    "mode_moderated_caucus": "Caucus moderado",
+    "mode_unmoderated_caucus": "Caucus no moderado",
+    "mode_voting_procedure": "Votación",
+    "mode_suspended": "Suspendido",
+    "mode_not_started": "No iniciado"
+  },
+  "announcements": {
+    "title": "Anuncios",
+    "bodyLabel": "Mensaje",
+    "post": "Publicar anuncio",
+    "empty": "Todavía no hay anuncios.",
+    "delete": "Eliminar",
+    "confirmDelete": "¿Eliminar este anuncio? Esto no se puede deshacer.",
+    "conferenceWide": "Para toda la conferencia"
+  },
+  "display": {
+    "notStarted": "La sesión todavía no comenzó.",
+    "nowSpeaking": "Hablando ahora",
+    "noOneSpeaking": "Nadie está hablando",
+    "queueCount": "{count} en la cola",
+    "mode_gsl": "Lista general de oradores",
+    "mode_moderated_caucus": "Caucus moderado",
+    "mode_unmoderated_caucus": "Caucus no moderado",
+    "mode_voting_procedure": "Votación en curso",
+    "mode_suspended": "Suspendido",
+    "mode_not_started": "No iniciado"
   },
   "join": {
     "title": "Unirte a un comité",

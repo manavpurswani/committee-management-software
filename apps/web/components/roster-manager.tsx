@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
+import { QrCode } from "@/components/qr-code";
 import { createClient } from "@/lib/supabase/client";
 import type { CommitteeRole, Database } from "@/lib/supabase/database.types";
 
@@ -149,12 +150,19 @@ export function RosterManager({
                     {invite.role} · {invite.status}
                   </p>
                   {invite.invite_code && (
-                    <input
-                      readOnly
-                      value={`${typeof window !== "undefined" ? window.location.origin : ""}/join/${invite.invite_code}`}
-                      onFocus={(event) => event.currentTarget.select()}
-                      className="mt-1 w-full rounded border border-neutral-300 px-2 py-1 font-mono text-xs dark:border-neutral-700 dark:bg-neutral-900"
-                    />
+                    <>
+                      <input
+                        readOnly
+                        value={`${typeof window !== "undefined" ? window.location.origin : ""}/join/${invite.invite_code}`}
+                        onFocus={(event) => event.currentTarget.select()}
+                        className="mt-1 w-full rounded border border-neutral-300 px-2 py-1 font-mono text-xs dark:border-neutral-700 dark:bg-neutral-900"
+                      />
+                      {invite.status === "pending" && typeof window !== "undefined" && (
+                        <div className="mt-2">
+                          <QrCode value={`${window.location.origin}/join/${invite.invite_code}`} size={96} />
+                        </div>
+                      )}
+                    </>
                   )}
                 </div>
                 {invite.status === "pending" && (

@@ -58,7 +58,9 @@
     "tabCommittees": "Committees",
     "tabRooms": "Rooms",
     "tabSchedule": "Schedule",
-    "tabRoster": "Roster"
+    "tabRoster": "Roster",
+    "tabDashboard": "Dashboard",
+    "tabAnnouncements": "Announcements"
   },
   "rooms": {
     "nameLabel": "Room name",
@@ -147,7 +149,10 @@
     "moderatedCaucusLabel": "Moderated caucus",
     "unmoderatedCaucusLabel": "Unmoderated caucus",
     "yourHandRaised": "Your hand is raised.",
-    "raiseHand": "Raise your hand"
+    "raiseHand": "Raise your hand",
+    "onlineNow": "Online now:",
+    "you": "you",
+    "openDisplayMode": "Open display mode (for the room projector)"
   },
   "motions": {
     "raiseTitle": "Raise a point or motion",
@@ -233,6 +238,40 @@
     "type_amendment": "Amendment",
     "type_position_paper": "Position paper",
     "type_other": "Other"
+  },
+  "dashboard": {
+    "empty": "No committees in this conference yet.",
+    "speakersWaiting": "{count} speakers waiting",
+    "pendingRequests": "{count} pending requests",
+    "stuckFlag": "needs attention",
+    "mode_none": "Not started",
+    "mode_gsl": "General Speakers List",
+    "mode_moderated_caucus": "Moderated caucus",
+    "mode_unmoderated_caucus": "Unmoderated caucus",
+    "mode_voting_procedure": "Voting",
+    "mode_suspended": "Suspended",
+    "mode_not_started": "Not started"
+  },
+  "announcements": {
+    "title": "Announcements",
+    "bodyLabel": "Message",
+    "post": "Post announcement",
+    "empty": "No announcements yet.",
+    "delete": "Delete",
+    "confirmDelete": "Delete this announcement? This can't be undone.",
+    "conferenceWide": "Conference-wide"
+  },
+  "display": {
+    "notStarted": "The session hasn't started yet.",
+    "nowSpeaking": "Now speaking",
+    "noOneSpeaking": "No one is speaking",
+    "queueCount": "{count} in queue",
+    "mode_gsl": "General Speakers List",
+    "mode_moderated_caucus": "Moderated caucus",
+    "mode_unmoderated_caucus": "Unmoderated caucus",
+    "mode_voting_procedure": "Vote in progress",
+    "mode_suspended": "Suspended",
+    "mode_not_started": "Not started"
   },
   "join": {
     "title": "Join a committee",

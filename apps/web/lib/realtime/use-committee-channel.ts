@@ -1,8 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+
+export type PresenceUser = {
+  userId: string;
+  displayName: string;
+  role: string;
+};
 
 // One Realtime channel per committee (Section 8) — any change to that
 // committee's speakers_list or sessions rows triggers a server refetch so
@@ -10,14 +16,26 @@ import { createClient } from "@/lib/supabase/client";
 // Postgres RLS still filters what each client's own read queries can see,
 // so a client in a different committee never receives this committee's
 // data even though the channel name itself isn't secret.
-export function useCommitteeChannel(committeeId: string, activeMotionId?: string | null) {
+//
+// The same channel also carries Realtime Presence (Section 8's "who's
+// active" dual-chair indicator) when `presenceUser` is supplied — each
+// connected chair tracks their own identity, and every client on the
+// channel gets back the live list of who's currently present.
+export function useCommitteeChannel(
+  committeeId: string,
+  activeMotionId?: string | null,
+  presenceUser?: PresenceUser | null
+): PresenceUser[] {
   const router = useRouter();
+  const [presentUsers, setPresentUsers] = useState<PresenceUser[]>([]);
 
   useEffect(() => {
     const supabase = createClient();
 
     let channel = supabase
-      .channel(`committee:${committeeId}`)
+      .channel(`committee:${committeeId}`, {
+        config: { presence: presenceUser ? { key: presenceUser.userId } : undefined },
+      })
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "speakers_list", filter: `committee_id=eq.${committeeId}` },
@@ -51,10 +69,22 @@ export function useCommitteeChannel(committeeId: string, activeMotionId?: string
       );
     }
 
-    channel.subscribe();
+    channel.on("presence", { event: "sync" }, () => {
+      const state = channel.presenceState<PresenceUser>();
+      setPresentUsers(Object.values(state).flatMap((metas) => metas.map((meta) => meta)));
+    });
+
+    channel.subscribe(async (status) => {
+      if (status === "SUBSCRIBED" && presenceUser) {
+        await channel.track(presenceUser);
+      }
+    });
 
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [committeeId, activeMotionId, router]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [committeeId, activeMotionId, presenceUser?.userId, presenceUser?.displayName, presenceUser?.role, router]);
+
+  return presentUsers;
 }

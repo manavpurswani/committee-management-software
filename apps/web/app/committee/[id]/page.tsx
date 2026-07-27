@@ -15,6 +15,7 @@ type Request = Database["public"]["Tables"]["requests"]["Row"] & {
 type Document = Database["public"]["Tables"]["documents"]["Row"] & {
   uploaderName: string | null;
 };
+type Announcement = Database["public"]["Tables"]["announcements"]["Row"];
 
 export default async function CommitteeFloorPage({
   params,
@@ -22,7 +23,7 @@ export default async function CommitteeFloorPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const { supabase, appUserId, membership } = await requireCommitteeAccess(id);
+  const { supabase, appUserId, appUserDisplayName, membership, committee } = await requireCommitteeAccess(id);
 
   let session: Session | null = null;
 
@@ -193,11 +194,21 @@ export default async function CommitteeFloorPage({
     uploaderName: documentUserRows?.find((u) => u.id === row.uploaded_by)?.display_name ?? null,
   }));
 
+  const { data: announcementRows } = await supabase
+    .from("announcements")
+    .select("*")
+    .eq("conference_id", committee.conference_id)
+    .or(`committee_id.eq.${id},committee_id.is.null`)
+    .order("created_at", { ascending: false });
+
+  const announcements: Announcement[] = announcementRows ?? [];
+
   if (membership.role === "chair" && session) {
     return (
       <ChairQueueView
         committeeId={id}
         chairId={appUserId}
+        chairDisplayName={appUserDisplayName}
         session={session}
         speakers={speakers}
         motions={motions}
@@ -208,6 +219,8 @@ export default async function CommitteeFloorPage({
         requests={requests}
         documents={documents}
         driveConnected={driveConnected}
+        announcements={announcements}
+        conferenceId={committee.conference_id}
       />
     );
   }
@@ -225,6 +238,8 @@ export default async function CommitteeFloorPage({
       driveConnected={driveConnected}
       currentUserId={appUserId}
       canJoin={membership.role === "delegate"}
+      announcements={announcements}
+      conferenceId={committee.conference_id}
     />
   );
 }
