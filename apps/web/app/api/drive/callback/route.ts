@@ -1,17 +1,38 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { createDriveFolder } from "@/lib/drive/client";
 import { encryptToken } from "@/lib/drive/encryption";
 import { createClient } from "@/lib/supabase/server";
 
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
+const OAUTH_STATE_COOKIE = "drive_oauth_state";
 
-export async function GET(request: Request) {
+export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  const committeeId = searchParams.get("state");
+  const state = searchParams.get("state");
+  const [nonce, committeeId] = state?.split(".") ?? [];
 
-  if (!code || !committeeId) {
+  if (!code || !nonce || !committeeId) {
     return NextResponse.json({ error: "missing_code_or_state" }, { status: 400 });
+  }
+
+  // The chair-membership check below proves the current session can act on
+  // this committee, but not that THIS session is the one that started this
+  // OAuth flow — an attacker could feed a victim chair a callback URL built
+  // from the attacker's own authorization code (login/account-swap CSRF).
+  // Comparing the state nonce against the httpOnly cookie set in /connect
+  // closes that: only the browser that initiated the flow holds it.
+  const expectedNonce = request.cookies.get(OAUTH_STATE_COOKIE)?.value;
+  if (!expectedNonce || expectedNonce !== nonce) {
+    return NextResponse.json({ error: "invalid_state" }, { status: 400 });
+  }
+
+  // The nonce has done its job (or is about to) — one-time use, so clear it
+  // regardless of which path below the flow takes from here.
+  function redirect(url: string) {
+    const response = NextResponse.redirect(url);
+    response.cookies.delete(OAUTH_STATE_COOKIE);
+    return response;
   }
 
   const supabase = await createClient();
@@ -20,7 +41,7 @@ export async function GET(request: Request) {
   } = await supabase.auth.getUser();
 
   if (!authUser) {
-    return NextResponse.redirect(`${origin}/sign-in`);
+    return redirect(`${origin}/sign-in`);
   }
 
   const { data: appUser } = await supabase
@@ -58,7 +79,7 @@ export async function GET(request: Request) {
   });
 
   if (!tokenResponse.ok) {
-    return NextResponse.redirect(`${origin}/committee/${committeeId}?drive_error=token_exchange`);
+    return redirect(`${origin}/committee/${committeeId}?drive_error=token_exchange`);
   }
 
   const tokens = (await tokenResponse.json()) as {
@@ -70,7 +91,7 @@ export async function GET(request: Request) {
     // Google omits refresh_token on a repeat consent unless prompt=consent
     // forced re-issuance (which we do send) — if it's still missing here,
     // there's nothing safe to store, so send the chair back to retry.
-    return NextResponse.redirect(`${origin}/committee/${committeeId}?drive_error=no_refresh_token`);
+    return redirect(`${origin}/committee/${committeeId}?drive_error=no_refresh_token`);
   }
 
   const { data: committee } = await supabase
@@ -96,5 +117,5 @@ export async function GET(request: Request) {
     { onConflict: "committee_id" }
   );
 
-  return NextResponse.redirect(`${origin}/committee/${committeeId}?drive_connected=1`);
+  return redirect(`${origin}/committee/${committeeId}?drive_connected=1`);
 }

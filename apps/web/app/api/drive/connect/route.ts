@@ -1,7 +1,9 @@
+import { randomBytes } from "crypto";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
+const OAUTH_STATE_COOKIE = "drive_oauth_state";
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
@@ -39,6 +41,14 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "not_a_chair" }, { status: 403 });
   }
 
+  // The state param round-trips through Google verbatim, but an attacker can
+  // also set it to anything when crafting a callback URL — it isn't proof on
+  // its own that this session is the one that started this OAuth flow. A
+  // random nonce, held only in an httpOnly cookie and compared back on
+  // /callback, closes that gap (otherwise an attacker could get their own
+  // Drive tokens bound to a victim chair's committee — see callback route).
+  const nonce = randomBytes(16).toString("hex");
+
   const authorizeUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   authorizeUrl.searchParams.set("client_id", process.env.GOOGLE_OAUTH_CLIENT_ID!);
   authorizeUrl.searchParams.set("redirect_uri", process.env.GOOGLE_OAUTH_REDIRECT_URI!);
@@ -46,7 +56,15 @@ export async function GET(request: Request) {
   authorizeUrl.searchParams.set("scope", DRIVE_SCOPE);
   authorizeUrl.searchParams.set("access_type", "offline");
   authorizeUrl.searchParams.set("prompt", "consent");
-  authorizeUrl.searchParams.set("state", committeeId);
+  authorizeUrl.searchParams.set("state", `${nonce}.${committeeId}`);
 
-  return NextResponse.redirect(authorizeUrl.toString());
+  const response = NextResponse.redirect(authorizeUrl.toString());
+  response.cookies.set(OAUTH_STATE_COOKIE, nonce, {
+    httpOnly: true,
+    secure: true,
+    sameSite: "lax",
+    maxAge: 600,
+    path: "/api/drive",
+  });
+  return response;
 }
