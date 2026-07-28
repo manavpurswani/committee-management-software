@@ -60,7 +60,14 @@
     "tabSchedule": "Cronograma",
     "tabRoster": "Padrón",
     "tabDashboard": "Panel",
-    "tabAnnouncements": "Anuncios"
+    "tabAnnouncements": "Anuncios",
+    "archivedBadge": "Archivada",
+    "archive": "Archivar conferencia",
+    "unarchive": "Desarchivar conferencia",
+    "archiveHelp": "Congela esta conferencia — no se podrán hacer más cambios a sus comités, padrones, cronograma ni datos de sesión en vivo.",
+    "archivedHelp": "Esta conferencia está archivada y es de solo lectura. Desarchivala para volver a editarla.",
+    "archiveConfirm": "¿Archivar esta conferencia? No se podrán hacer más cambios a sus comités, padrones, cronograma ni datos de sesión hasta que la desarchives.",
+    "unarchiveConfirm": "¿Desarchivar esta conferencia? Esto la vuelve editable de nuevo."
   },
   "rooms": {
     "nameLabel": "Nombre de la sala",
@@ -152,7 +159,9 @@
     "raiseHand": "Levantar la mano",
     "onlineNow": "Conectados ahora:",
     "you": "vos",
-    "openDisplayMode": "Abrir modo pantalla (para el proyector de la sala)"
+    "openDisplayMode": "Abrir modo pantalla (para el proyector de la sala)",
+    "exportSpeakingTime": "Exportar tiempo de uso de la palabra (CSV)",
+    "exportAttendance": "Exportar asistencia (CSV)"
   },
   "motions": {
     "raiseTitle": "Plantear un punto o moción",

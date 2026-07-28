@@ -261,6 +261,15 @@ export function ChairQueueView({
 
       <AttendancePanel committeeId={committeeId} sessionDate={sessionDate} members={attendanceMembers} />
 
+      <div className="flex flex-wrap gap-3 text-sm">
+        <a href={`/api/export/speaking-time?committeeId=${committeeId}`} className="text-neutral-500 underline">
+          {t("exportSpeakingTime")}
+        </a>
+        <a href={`/api/export/attendance?committeeId=${committeeId}`} className="text-neutral-500 underline">
+          {t("exportAttendance")}
+        </a>
+      </div>
+
       <DocumentsPanel
         committeeId={committeeId}
         documents={documents}

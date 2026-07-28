@@ -16,6 +16,22 @@ export function ConferenceEditForm({ conference }: { conference: Conference }) {
   const [startDate, setStartDate] = useState(conference.start_date ?? "");
   const [endDate, setEndDate] = useState(conference.end_date ?? "");
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [archiving, setArchiving] = useState(false);
+  const isArchived = conference.status === "archived";
+
+  async function handleToggleArchive() {
+    const confirmed = window.confirm(isArchived ? t("unarchiveConfirm") : t("archiveConfirm"));
+    if (!confirmed) return;
+
+    setArchiving(true);
+    const supabase = createClient();
+    await supabase
+      .from("conferences")
+      .update({ status: isArchived ? "active" : "archived" })
+      .eq("id", conference.id);
+    setArchiving(false);
+    router.refresh();
+  }
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -93,6 +109,20 @@ export function ConferenceEditForm({ conference }: { conference: Conference }) {
         </button>
         {status === "saved" && <span className="text-sm text-green-600">{t("saved")}</span>}
         {status === "error" && <span className="text-sm text-red-600">{t("errorGeneric")}</span>}
+      </div>
+
+      <div className="mt-4 flex items-center gap-3 border-t border-neutral-200 pt-4 dark:border-neutral-800">
+        <button
+          type="button"
+          onClick={handleToggleArchive}
+          disabled={archiving}
+          className="rounded border border-neutral-300 px-3 py-2 text-sm disabled:opacity-50 dark:border-neutral-700"
+        >
+          {isArchived ? t("unarchive") : t("archive")}
+        </button>
+        <p className="text-xs text-neutral-500">
+          {isArchived ? t("archivedHelp") : t("archiveHelp")}
+        </p>
       </div>
     </form>
   );
