@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import type { Database, MotionType } from "@/lib/supabase/database.types";
+import { rankMotions, type Rules } from "@/lib/rules";
 
 type Motion = Database["public"]["Tables"]["motions"]["Row"] & {
   delegateName: string | null;
@@ -50,10 +51,13 @@ export function MotionsQueue({
   sessionId,
   chairId,
   motions,
+  rules,
 }: {
   sessionId: string;
   chairId: string;
   motions: Motion[];
+  /** When given, pending motions are listed by precedence (most disruptive first). */
+  rules?: Rules;
 }) {
   const t = useTranslations("motions");
   const router = useRouter();
@@ -86,7 +90,8 @@ export function MotionsQueue({
     router.refresh();
   }
 
-  const pending = motions.filter((m) => m.status === "pending");
+  const pendingRaw = motions.filter((m) => m.status === "pending");
+  const pending = rules ? rankMotions(pendingRaw, rules) : pendingRaw;
 
   return (
     <div className="flex flex-col gap-2">

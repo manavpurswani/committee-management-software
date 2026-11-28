@@ -13,6 +13,8 @@ import { RequestsPanel } from "@/components/requests-panel";
 import { SpeakingTimer } from "@/components/speaking-timer";
 import { VotingPanel } from "@/components/voting-panel";
 import { useCommitteeChannel } from "@/lib/realtime/use-committee-channel";
+import { quorumNeeded } from "@/lib/rules";
+import { FloorExtras, type FloorExtrasData } from "./floor-extras";
 import { createClient } from "@/lib/supabase/client";
 import type { Database } from "@/lib/supabase/database.types";
 
@@ -49,6 +51,7 @@ export function ChairQueueView({
   driveConnected,
   announcements,
   conferenceId,
+  extras,
 }: {
   committeeId: string;
   chairId: string;
@@ -65,6 +68,7 @@ export function ChairQueueView({
   driveConnected: boolean;
   announcements: Announcement[];
   conferenceId: string;
+  extras: FloorExtrasData;
 }) {
   const t = useTranslations("queue");
   const router = useRouter();
@@ -249,7 +253,7 @@ export function ChairQueueView({
         </>
       )}
 
-      <MotionsQueue sessionId={session.id} chairId={chairId} motions={motions} />
+      <MotionsQueue sessionId={session.id} chairId={chairId} motions={motions} rules={extras.rules} />
 
       <RequestsPanel
         committeeId={committeeId}
@@ -259,7 +263,7 @@ export function ChairQueueView({
         isChair
       />
 
-      <AttendancePanel committeeId={committeeId} sessionDate={sessionDate} members={attendanceMembers} />
+      <AttendancePanel committeeId={committeeId} sessionDate={sessionDate} members={attendanceMembers} quorumNeeded={quorumNeeded(attendanceMembers.length, extras.rules)} />
 
       <div className="flex flex-wrap gap-3 text-sm">
         <a href={`/api/export/speaking-time?committeeId=${committeeId}`} className="text-neutral-500 underline">
@@ -276,6 +280,8 @@ export function ChairQueueView({
         driveConnected={driveConnected}
         isChair
       />
+
+      <FloorExtras data={extras} />
 
       <CommitteeAnnouncements
         committeeId={committeeId}

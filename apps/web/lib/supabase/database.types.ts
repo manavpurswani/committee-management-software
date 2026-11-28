@@ -43,6 +43,19 @@ export type RequestType = "bathroom" | "point_of_information" | "chair_assistanc
 export type RequestStatus = "pending" | "approved" | "held" | "denied";
 export type DocType = "resolution" | "amendment" | "position_paper" | "other";
 export type InviteStatus = "pending" | "claimed" | "revoked";
+export type RegistrationStatus = "pending" | "assigned" | "declined";
+export type NoteStatus = "sent" | "held";
+export type SubmissionKind = "working_paper" | "draft_resolution" | "amendment";
+export type SubmissionStatus = "submitted" | "approved" | "returned" | "introduced";
+export type FeedbackAbout = "chair" | "committee" | "conference";
+
+/** conferences.rules. Every key is optional; lib/rules.ts fills the defaults. */
+export interface ConferenceRules {
+  quorum?: number;
+  simple_majority?: number;
+  substantive_majority?: number;
+  motion_order?: MotionType[];
+}
 
 export interface Database {
   public: {
@@ -102,6 +115,10 @@ export interface Database {
           venue_name: string | null;
           status: string;
           created_at: string;
+          rules: ConferenceRules;
+          registration_open: boolean;
+          registration_note: string | null;
+          awards_published: boolean;
         };
         Insert: Partial<Database["public"]["Tables"]["conferences"]["Row"]> & {
           organization_id: string;
@@ -355,6 +372,139 @@ export interface Database {
           body: string;
         };
         Update: Partial<Database["public"]["Tables"]["announcements"]["Row"]>;
+        Relationships: [];
+      };
+      committee_topics: {
+        Row: {
+          id: string;
+          committee_id: string;
+          position: number;
+          title: string;
+          description: string | null;
+          created_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["committee_topics"]["Row"]> & {
+          committee_id: string;
+          title: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["committee_topics"]["Row"]>;
+        Relationships: [];
+      };
+      delegations: {
+        Row: {
+          id: string;
+          committee_id: string;
+          name: string;
+          created_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["delegations"]["Row"]> & {
+          committee_id: string;
+          name: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["delegations"]["Row"]>;
+        Relationships: [];
+      };
+      registrations: {
+        Row: {
+          id: string;
+          conference_id: string;
+          name: string;
+          email: string;
+          school: string | null;
+          committee_preferences: string[];
+          delegation_preferences: string | null;
+          experience: string | null;
+          status: RegistrationStatus;
+          assigned_committee_id: string | null;
+          assigned_delegation: string | null;
+          created_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["registrations"]["Row"]> & {
+          conference_id: string;
+          name: string;
+          email: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["registrations"]["Row"]>;
+        Relationships: [];
+      };
+      notes: {
+        Row: {
+          id: string;
+          committee_id: string;
+          from_user_id: string;
+          to_user_id: string | null;
+          body: string;
+          status: NoteStatus;
+          created_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["notes"]["Row"]> & {
+          committee_id: string;
+          from_user_id: string;
+          body: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["notes"]["Row"]>;
+        Relationships: [];
+      };
+      submissions: {
+        Row: {
+          id: string;
+          committee_id: string;
+          submitted_by: string;
+          kind: SubmissionKind;
+          title: string;
+          body: string | null;
+          link: string | null;
+          sponsors: string[];
+          signatories: string[];
+          status: SubmissionStatus;
+          chair_comment: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["submissions"]["Row"]> & {
+          committee_id: string;
+          submitted_by: string;
+          kind: SubmissionKind;
+          title: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["submissions"]["Row"]>;
+        Relationships: [];
+      };
+      awards: {
+        Row: {
+          id: string;
+          committee_id: string;
+          title: string;
+          user_id: string | null;
+          delegation: string | null;
+          citation: string | null;
+          created_by: string | null;
+          created_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["awards"]["Row"]> & {
+          committee_id: string;
+          title: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["awards"]["Row"]>;
+        Relationships: [];
+      };
+      feedback: {
+        Row: {
+          id: string;
+          committee_id: string;
+          from_user_id: string;
+          about: FeedbackAbout;
+          rating: number;
+          comment: string | null;
+          created_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["feedback"]["Row"]> & {
+          committee_id: string;
+          from_user_id: string;
+          about: FeedbackAbout;
+          rating: number;
+        };
+        Update: Partial<Database["public"]["Tables"]["feedback"]["Row"]>;
         Relationships: [];
       };
     };

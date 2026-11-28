@@ -3,7 +3,9 @@ import { ChairQueueView, type SpeakerRow } from "@/components/chair-queue-view";
 import { DelegateQueueView } from "@/components/delegate-queue-view";
 import { requireCommitteeAccess } from "@/lib/auth/committee-access";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
-import type { Database } from "@/lib/supabase/database.types";
+import type { Database, FeedbackAbout } from "@/lib/supabase/database.types";
+import type { FloorExtrasData } from "@/components/floor-extras";
+import { normalizeRules } from "@/lib/rules";
 
 type Session = Database["public"]["Tables"]["sessions"]["Row"];
 type Motion = Database["public"]["Tables"]["motions"]["Row"] & {
@@ -203,6 +205,45 @@ export default async function CommitteeFloorPage({
 
   const announcements: Announcement[] = announcementRows ?? [];
 
+  // ---- Topics, notes, papers, awards and feedback (the whole-conference workflow) ----
+  const [conferenceRes, topicsRes, rosterRes, notesRes, submissionsRes, awardsRes, feedbackRes] = await Promise.all([
+    supabase.from("conferences").select("rules, awards_published").eq("id", committee.conference_id).maybeSingle(),
+    supabase.from("committee_topics").select("id, title, description").eq("committee_id", id).order("position"),
+    supabase.from("committee_members").select("user_id, delegation, role").eq("committee_id", id),
+    supabase.from("notes").select("*").eq("committee_id", id).order("created_at", { ascending: false }).limit(80),
+    supabase.from("submissions").select("*").eq("committee_id", id).order("created_at", { ascending: false }),
+    supabase.from("awards").select("*").eq("committee_id", id).order("created_at"),
+    supabase.from("feedback").select("about").eq("committee_id", id).eq("from_user_id", appUserId),
+  ]);
+  const roster = (rosterRes.data ?? []).filter((m): m is typeof m & { user_id: string } => Boolean(m.user_id));
+  const rosterIds = Array.from(new Set([...roster.map((m) => m.user_id), ...(submissionsRes.data ?? []).map((s) => s.submitted_by)]));
+  const { data: rosterUsers } = rosterIds.length
+    ? await supabase.from("users").select("id, display_name").in("id", rosterIds)
+    : { data: [] as { id: string; display_name: string }[] };
+  const nameOf = (userId: string | null) => (userId ? rosterUsers?.find((u) => u.id === userId)?.display_name ?? null : null);
+  const labelOf = (userId: string) => {
+    const m = roster.find((r) => r.user_id === userId);
+    const name = nameOf(userId);
+    return m?.delegation ? `${m.delegation}${name ? ` (${name})` : ""}` : name ?? "?";
+  };
+  const delegates = roster.filter((m) => m.role === "delegate");
+  const extras: FloorExtrasData = {
+    committeeId: id,
+    currentUserId: appUserId,
+    isChair: membership.role === "chair",
+    isDelegate: membership.role === "delegate",
+    myDelegation: roster.find((m) => m.user_id === appUserId)?.delegation ?? null,
+    topics: topicsRes.data ?? [],
+    notes: (notesRes.data ?? []).map((n) => ({ ...n, fromName: labelOf(n.from_user_id), toName: n.to_user_id ? labelOf(n.to_user_id) : null })),
+    recipients: delegates.map((m) => ({ userId: m.user_id, label: labelOf(m.user_id) })).sort((a, b) => a.label.localeCompare(b.label)),
+    submissions: (submissionsRes.data ?? []).map((s) => ({ ...s, authorName: nameOf(s.submitted_by) })),
+    awards: awardsRes.data ?? [],
+    candidates: delegates.map((m) => ({ userId: m.user_id, label: labelOf(m.user_id), delegation: m.delegation })).sort((a, b) => a.label.localeCompare(b.label)),
+    awardsPublished: conferenceRes.data?.awards_published ?? false,
+    feedbackGiven: (feedbackRes.data ?? []).map((f) => f.about as FeedbackAbout),
+    rules: normalizeRules(conferenceRes.data?.rules),
+  };
+
   if (membership.role === "chair" && session) {
     return (
       <ChairQueueView
@@ -221,6 +262,7 @@ export default async function CommitteeFloorPage({
         driveConnected={driveConnected}
         announcements={announcements}
         conferenceId={committee.conference_id}
+        extras={extras}
       />
     );
   }
@@ -240,6 +282,7 @@ export default async function CommitteeFloorPage({
       canJoin={membership.role === "delegate"}
       announcements={announcements}
       conferenceId={committee.conference_id}
+      extras={extras}
     />
   );
 }

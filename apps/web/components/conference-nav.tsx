@@ -14,9 +14,12 @@ export function ConferenceNav({ conferenceId }: { conferenceId: string }) {
     { href: `${base}/dashboard`, label: t("tabDashboard") },
     { href: `${base}/rooms`, label: t("tabRooms") },
     { href: `${base}/committees`, label: t("tabCommittees") },
+    { href: `${base}/matrix`, label: t("tabMatrix") },
+    { href: `${base}/registrations`, label: t("tabRegistrations") },
     { href: `${base}/schedule`, label: t("tabSchedule") },
     { href: `${base}/roster`, label: t("tabRoster") },
     { href: `${base}/announcements`, label: t("tabAnnouncements") },
+    { href: `${base}/awards`, label: t("tabAwards") },
   ];
 
   return (

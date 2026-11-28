@@ -55,6 +55,16 @@ export function useCommitteeChannel(
         "postgres_changes",
         { event: "*", schema: "public", table: "requests", filter: `committee_id=eq.${committeeId}` },
         () => router.refresh()
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "notes", filter: `committee_id=eq.${committeeId}` },
+        () => router.refresh()
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "submissions", filter: `committee_id=eq.${committeeId}` },
+        () => router.refresh()
       );
 
     // votes has no committee_id column of its own, so it's filtered by the

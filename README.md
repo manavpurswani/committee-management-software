@@ -6,6 +6,17 @@ language assumptions. Every organization builds its own conference structure
 from an empty admin console. LINCOLNMUN is the first organization running a
 conference on it, but nothing about that conference lives in this codebase.
 
+## What it covers
+
+Dais runs a whole Model UN conference, from the secretariat to the delegate's phone:
+
+- **Secretariat**: conferences, rooms, committees, schedule, roster and announcements; **topics and a country matrix** per committee; **public delegate registration** with assignment to a committee and country (an assignment becomes a roster invite the delegate claims by signing in); **rules of procedure** per conference (quorum, procedural and substantive majorities, motion precedence); awards and feedback overview; exports and archiving.
+- **Chairs**: one console with the speakers list, moderated and unmoderated caucuses, motions ranked by precedence, voting, attendance with live **quorum**, the timer, a room display, requests, documents in the chair's Google Drive, **notes** oversight, **working paper and resolution review**, and **awards**.
+- **Delegates**: their place in the speaking order, motions, requests, **notes** to other delegates or the chair, **working papers, draft resolutions and amendments** with sponsors and signatories, and **feedback** on the chair, committee and conference.
+- Bilingual (English and Spanish), and nothing is specific to one school: any organization signs up and builds its conference from an empty console.
+
+After pulling this version, apply the new migration `supabase/migrations/20261128000001_conference_workflow.sql` (same as the others: `supabase db push`, or paste it into the SQL editor).
+
 ## Stack
 
 Next.js 14 (App Router) + TypeScript + Tailwind, on Supabase (Postgres +

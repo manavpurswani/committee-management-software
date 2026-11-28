@@ -16,10 +16,13 @@ export function AttendancePanel({
   committeeId,
   sessionDate,
   members,
+  quorumNeeded,
 }: {
   committeeId: string;
   sessionDate: string;
   members: AttendanceMember[];
+  /** Members needed for quorum under the conference's rules. */
+  quorumNeeded?: number;
 }) {
   const t = useTranslations("attendance");
   const router = useRouter();
@@ -47,6 +50,14 @@ export function AttendancePanel({
       <h2 className="text-sm font-semibold uppercase text-neutral-500">
         {t("title", { present: presentCount, voting: votingCount, total: members.length })}
       </h2>
+      {quorumNeeded !== undefined && members.length > 0 && (
+        <p
+          role="status"
+          className={`text-sm font-medium ${presentCount >= quorumNeeded ? "text-emerald-700 dark:text-emerald-400" : "text-amber-700 dark:text-amber-400"}`}
+        >
+          {presentCount >= quorumNeeded ? t("quorumMet", { needed: quorumNeeded }) : t("quorumNotMet", { needed: quorumNeeded, missing: quorumNeeded - presentCount })}
+        </p>
+      )}
       {members.length === 0 ? (
         <p className="text-sm text-neutral-500">{t("empty")}</p>
       ) : (

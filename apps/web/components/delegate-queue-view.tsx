@@ -10,6 +10,7 @@ import { RequestsPanel } from "@/components/requests-panel";
 import { SpeakingTimer } from "@/components/speaking-timer";
 import { VotingPanel } from "@/components/voting-panel";
 import { useCommitteeChannel } from "@/lib/realtime/use-committee-channel";
+import { FloorExtras, type FloorExtrasData } from "./floor-extras";
 import { createClient } from "@/lib/supabase/client";
 import type { Database } from "@/lib/supabase/database.types";
 import type { SpeakerRow } from "@/components/chair-queue-view";
@@ -41,6 +42,7 @@ export function DelegateQueueView({
   canJoin,
   announcements,
   conferenceId,
+  extras,
 }: {
   committeeId: string;
   session: Session | null;
@@ -55,6 +57,7 @@ export function DelegateQueueView({
   canJoin: boolean;
   announcements: Announcement[];
   conferenceId: string;
+  extras: FloorExtrasData;
 }) {
   const t = useTranslations("queue");
   const router = useRouter();
@@ -232,6 +235,8 @@ export function DelegateQueueView({
         driveConnected={driveConnected}
         isChair={false}
       />
+
+      <FloorExtras data={extras} />
 
       <CommitteeAnnouncements
         committeeId={committeeId}
