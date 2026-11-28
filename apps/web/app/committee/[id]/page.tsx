@@ -47,6 +47,16 @@ export default async function CommitteeFloorPage({
       .select("*")
       .single();
     session = newSession;
+    // Another chair opened the console at the same moment: use the session they created.
+    if (!session) {
+      const { data: existing } = await supabase
+        .from("sessions")
+        .select("*")
+        .eq("committee_id", id)
+        .eq("status", "active")
+        .maybeSingle();
+      session = existing;
+    }
   }
 
   let speakers: SpeakerRow[] = [];
@@ -215,6 +225,13 @@ export default async function CommitteeFloorPage({
     supabase.from("awards").select("*").eq("committee_id", id).order("created_at"),
     supabase.from("feedback").select("about").eq("committee_id", id).eq("from_user_id", appUserId),
   ]);
+  const { data: myAttendance } = await supabase
+    .from("attendance")
+    .select("present_and_voting")
+    .eq("committee_id", id)
+    .eq("delegate_id", appUserId)
+    .eq("session_date", sessionDate)
+    .maybeSingle();
   const roster = (rosterRes.data ?? []).filter((m): m is typeof m & { user_id: string } => Boolean(m.user_id));
   const rosterIds = Array.from(new Set([...roster.map((m) => m.user_id), ...(submissionsRes.data ?? []).map((s) => s.submitted_by)]));
   const { data: rosterUsers } = rosterIds.length
@@ -242,6 +259,7 @@ export default async function CommitteeFloorPage({
     awardsPublished: conferenceRes.data?.awards_published ?? false,
     feedbackGiven: (feedbackRes.data ?? []).map((f) => f.about as FeedbackAbout),
     rules: normalizeRules(conferenceRes.data?.rules),
+    presentAndVoting: myAttendance?.present_and_voting ?? false,
   };
 
   if (membership.role === "chair" && session) {

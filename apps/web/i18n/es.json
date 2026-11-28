@@ -222,7 +222,10 @@
     "customThreshold": "Umbral personalizado",
     "passes": "Aprobado",
     "fails": "No aprobado",
-    "closeVote": "Cerrar votación"
+    "closeVote": "Cerrar votación",
+    "proceduralRule": "Votación de procedimiento: más del {share}% de quienes votan a favor o en contra.",
+    "substantiveRule": "Votación sustantiva: al menos el {share}% de quienes votan a favor o en contra.",
+    "needed": "necesita {needed} a favor, de {voting} votantes ({pct}% a favor por ahora)"
   },
   "requests": {
     "title": "Solicitudes",

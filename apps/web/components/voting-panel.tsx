@@ -2,9 +2,9 @@
 
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import type { Database, VoteValue } from "@/lib/supabase/database.types";
+import type { Database, MotionType, VoteValue } from "@/lib/supabase/database.types";
+import { votesToPass, type Rules } from "@/lib/rules";
 
 type Motion = Database["public"]["Tables"]["motions"]["Row"];
 type Vote = Database["public"]["Tables"]["votes"]["Row"];
@@ -22,6 +22,8 @@ export function VotingPanel({
   chairId,
   currentUserId,
   canVote,
+  rules,
+  canAbstain = true,
 }: {
   motion: Motion;
   sessionId: string;
@@ -30,16 +32,22 @@ export function VotingPanel({
   chairId?: string;
   currentUserId: string;
   canVote: boolean;
+  rules: Rules;
+  /** Delegates marked present-and-voting can't abstain. */
+  canAbstain?: boolean;
 }) {
   const t = useTranslations("voting");
   const router = useRouter();
-  const [customThreshold, setCustomThreshold] = useState(50);
 
   const forCount = votes.filter((v) => v.value === "for").length;
   const againstCount = votes.filter((v) => v.value === "against").length;
   const abstainCount = votes.filter((v) => v.value === "abstain").length;
   const decisive = forCount + againstCount;
   const forPct = pct(forCount, decisive);
+  // Abstentions don't count: the majority is of members voting for or against.
+  const substantive = motion.motion_type === "vote_on_resolution" || motion.motion_type === "vote_on_amendment";
+  const needed = votesToPass(motion.motion_type as MotionType, decisive, rules);
+  const passes = decisive > 0 && forCount >= needed;
 
   const myVote = votes.find((v) => v.delegate_id === currentUserId)?.value;
 
@@ -60,7 +68,13 @@ export function VotingPanel({
     const now = new Date().toISOString();
     await supabase
       .from("motions")
-      .update({ status: "closed", resolved_at: now, resolved_by: chairId })
+      .update({
+        status: "closed",
+        resolved_at: now,
+        resolved_by: chairId,
+        result: passes ? "passed" : "failed",
+        vote_tally: { for: forCount, against: againstCount, abstain: abstainCount, needed, voting: decisive },
+      })
       .eq("id", motion.id);
     await supabase
       .from("sessions")
@@ -93,48 +107,24 @@ export function VotingPanel({
           >
             {t("voteAgainst")}
           </button>
-          <button
+          {canAbstain && <button
             onClick={() => castVote("abstain")}
             className={`rounded border px-3 py-2 text-sm ${myVote === "abstain" ? "border-neutral-900 dark:border-white" : "border-neutral-300 dark:border-neutral-700"}`}
           >
             {t("voteAbstain")}
-          </button>
+          </button>}
         </div>
       )}
 
       {isChair && (
         <div className="flex flex-col gap-2 border-t border-neutral-200 pt-3 dark:border-neutral-800">
           <p className="text-sm">
-            {t("simpleMajority")}:{" "}
-            <span className={forPct > 50 ? "text-green-600" : "text-red-600"}>
-              {forPct > 50 ? t("passes") : t("fails")}
-            </span>{" "}
-            ({forPct.toFixed(0)}%)
+            {substantive ? t("substantiveRule", { share: Math.round(rules.substantiveMajority * 100) }) : t("proceduralRule", { share: Math.round(rules.simpleMajority * 100) })}
           </p>
-          <p className="text-sm">
-            {t("twoThirds")}:{" "}
-            <span className={forPct >= (2 / 3) * 100 ? "text-green-600" : "text-red-600"}>
-              {forPct >= (2 / 3) * 100 ? t("passes") : t("fails")}
-            </span>
+          <p className="text-lg font-semibold tabular-nums" aria-live="polite">
+            <span className={passes ? "text-green-600" : "text-red-600"}>{passes ? t("passes") : t("fails")}</span>{" "}
+            <span className="text-sm font-normal text-neutral-500">{t("needed", { needed, voting: decisive, pct: forPct.toFixed(0) })}</span>
           </p>
-          <div className="flex items-center gap-2 text-sm">
-            <label className="flex items-center gap-2">
-              {t("customThreshold")}
-              <input
-                type="number"
-                min={1}
-                max={100}
-                value={customThreshold}
-                onChange={(event) => setCustomThreshold(Number(event.target.value))}
-                className="w-16 rounded border border-neutral-300 px-2 py-1 dark:border-neutral-700 dark:bg-neutral-900"
-              />
-              %
-            </label>
-            <span className={forPct >= customThreshold ? "text-green-600" : "text-red-600"}>
-              {forPct >= customThreshold ? t("passes") : t("fails")}
-            </span>
-          </div>
-
           <button
             onClick={handleCloseVote}
             className="mt-2 self-start rounded bg-neutral-900 px-3 py-2 text-sm font-medium text-white dark:bg-white dark:text-neutral-900"

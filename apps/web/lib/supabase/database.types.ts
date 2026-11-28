@@ -263,6 +263,8 @@ export interface Database {
           created_at: string;
           resolved_at: string | null;
           resolved_by: string | null;
+          result: "passed" | "failed" | null;
+          vote_tally: { for: number; against: number; abstain: number; needed: number; voting: number } | null;
         };
         Insert: Partial<Database["public"]["Tables"]["motions"]["Row"]> & {
           committee_id: string;

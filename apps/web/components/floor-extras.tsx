@@ -22,6 +22,8 @@ export interface FloorExtrasData {
   awardsPublished: boolean;
   feedbackGiven: FeedbackAbout[];
   rules: Rules;
+  /** The current delegate is marked present-and-voting today. */
+  presentAndVoting: boolean;
 }
 
 /** Topics, notes, working papers and the end-of-conference wrap-up, shared by chair and delegate views. */

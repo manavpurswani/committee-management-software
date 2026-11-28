@@ -222,7 +222,10 @@
     "customThreshold": "Custom threshold",
     "passes": "Passes",
     "fails": "Fails",
-    "closeVote": "Close vote"
+    "closeVote": "Close vote",
+    "proceduralRule": "Procedural vote: more than {share}% of those voting for or against.",
+    "substantiveRule": "Substantive vote: at least {share}% of those voting for or against.",
+    "needed": "needs {needed} for, of {voting} voting ({pct}% for so far)"
   },
   "requests": {
     "title": "Requests",

@@ -1,3 +1,4 @@
+import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { RosterManager } from "@/components/roster-manager";
 import { requireConferenceAccess } from "@/lib/auth/current-org";
 import type { Database } from "@/lib/supabase/database.types";
@@ -57,7 +58,8 @@ export default async function RosterPage({
 
     const { data: userRows } =
       userIds.length > 0
-        ? await supabase.from("users").select("id, display_name, email").in("id", userIds)
+        ? // Emails aren't readable through RLS (delegates are often minors); this page already checked the caller is an org admin.
+          await createServiceRoleClient().from("users").select("id, display_name, email").in("id", userIds)
         : { data: [] };
 
     members = (memberRows ?? []).map((row) => {

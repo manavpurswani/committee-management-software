@@ -142,6 +142,7 @@ export function ChairQueueView({
           chairId={chairId}
           currentUserId={chairId}
           canVote={false}
+          rules={extras.rules}
         />
       )}
 

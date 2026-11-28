@@ -121,6 +121,8 @@ export function DelegateQueueView({
           isChair={false}
           currentUserId={currentUserId}
           canVote={canJoin}
+          rules={extras.rules}
+          canAbstain={!extras.presentAndVoting}
         />
       )}
 
