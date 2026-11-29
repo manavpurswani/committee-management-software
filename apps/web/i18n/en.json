@@ -198,7 +198,9 @@
     "status_approved": "approved",
     "status_rejected": "rejected",
     "status_in_vote": "in vote",
-    "status_closed": "closed"
+    "status_closed": "closed",
+    "putToVote": "Put to a vote",
+    "voteOpen": "Another vote is open"
   },
   "attendance": {
     "title": "Attendance ({present} present, {voting} present & voting, of {total})",

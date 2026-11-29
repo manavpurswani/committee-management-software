@@ -5,47 +5,11 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import type { Database, MotionType } from "@/lib/supabase/database.types";
 import { rankMotions, type Rules } from "@/lib/rules";
+import { PROCEDURAL_VOTES, sessionUpdateFor } from "@/lib/motions";
 
 type Motion = Database["public"]["Tables"]["motions"]["Row"] & {
   delegateName: string | null;
 };
-
-// Approving certain motions changes the committee's procedural mode — the
-// chair is still the one deciding to approve, this just applies the
-// resulting state change rather than making any procedural judgment call.
-function sessionUpdateFor(motion: Motion) {
-  const now = new Date().toISOString();
-  const params = (motion.params as Record<string, unknown> | null) ?? {};
-
-  switch (motion.motion_type as MotionType) {
-    case "open_gsl":
-      return { mode: "gsl" as const, mode_started_at: now };
-    case "close_gsl":
-      return { mode: "not_started" as const, mode_started_at: now };
-    case "moderated_caucus":
-      return {
-        mode: "moderated_caucus" as const,
-        mode_started_at: now,
-        topic: typeof params.topic === "string" ? params.topic : null,
-        speaking_time_seconds:
-          typeof params.speaking_time_seconds === "number" ? params.speaking_time_seconds : 60,
-        total_time_seconds:
-          typeof params.total_time_seconds === "number" ? params.total_time_seconds : 600,
-      };
-    case "unmoderated_caucus":
-      return {
-        mode: "unmoderated_caucus" as const,
-        mode_started_at: now,
-        total_time_seconds:
-          typeof params.total_time_seconds === "number" ? params.total_time_seconds : 600,
-      };
-    case "vote_on_resolution":
-    case "vote_on_amendment":
-      return { mode: "voting_procedure" as const, mode_started_at: now };
-    default:
-      return null;
-  }
-}
 
 export function MotionsQueue({
   sessionId,
@@ -90,6 +54,14 @@ export function MotionsQueue({
     router.refresh();
   }
 
+  async function handlePutToVote(motion: Motion) {
+    const supabase = createClient();
+    // The voting panel opens for whichever motion is in_vote; the committee's mode stays as it is until the result.
+    await supabase.from("motions").update({ status: "in_vote" }).eq("id", motion.id);
+    router.refresh();
+  }
+
+  const voteOpen = motions.some((m) => m.status === "in_vote");
   const pendingRaw = motions.filter((m) => m.status === "pending");
   const pending = rules ? rankMotions(pendingRaw, rules) : pendingRaw;
 
@@ -119,6 +91,16 @@ export function MotionsQueue({
                   )}
               </div>
               <div className="flex gap-2">
+                {PROCEDURAL_VOTES.includes(motion.motion_type as MotionType) && (
+                  <button
+                    onClick={() => handlePutToVote(motion)}
+                    disabled={voteOpen}
+                    title={voteOpen ? t("voteOpen") : undefined}
+                    className="rounded bg-neutral-900 px-2 py-1 text-white disabled:opacity-40 dark:bg-white dark:text-neutral-900"
+                  >
+                    {t("putToVote")}
+                  </button>
+                )}
                 <button
                   onClick={() => handleResolve(motion, true)}
                   className="rounded bg-neutral-900 px-2 py-1 text-white dark:bg-white dark:text-neutral-900"

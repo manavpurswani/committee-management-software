@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import type { Database, MotionType, VoteValue } from "@/lib/supabase/database.types";
 import { votesToPass, type Rules } from "@/lib/rules";
+import { sessionUpdateFor } from "@/lib/motions";
 
 type Motion = Database["public"]["Tables"]["motions"]["Row"];
 type Vote = Database["public"]["Tables"]["votes"]["Row"];
@@ -76,10 +77,13 @@ export function VotingPanel({
         vote_tally: { for: forCount, against: againstCount, abstain: abstainCount, needed, voting: decisive },
       })
       .eq("id", motion.id);
-    await supabase
-      .from("sessions")
-      .update({ mode: "not_started", mode_started_at: now })
-      .eq("id", sessionId);
+    if (substantive) {
+      await supabase.from("sessions").update({ mode: "not_started", mode_started_at: now }).eq("id", sessionId);
+    } else if (passes) {
+      // A procedural motion the committee passed takes effect (a caucus starts, the list opens).
+      const update = sessionUpdateFor(motion);
+      if (update) await supabase.from("sessions").update(update).eq("id", sessionId);
+    }
     router.refresh();
   }
 
@@ -107,7 +111,7 @@ export function VotingPanel({
           >
             {t("voteAgainst")}
           </button>
-          {canAbstain && <button
+          {canAbstain && substantive && <button
             onClick={() => castVote("abstain")}
             className={`rounded border px-3 py-2 text-sm ${myVote === "abstain" ? "border-neutral-900 dark:border-white" : "border-neutral-300 dark:border-neutral-700"}`}
           >

@@ -50,6 +50,13 @@ supabase/migrations/  Schema + RLS, applied via CI — never edited by hand
    schema changes should be new migration files.
 4. Under **Authentication → Providers**, enable **Email** (magic link is on
    by default) and **Google**.
+5. **Before any real event, set up your own email sender** (Authentication →
+   Emails → SMTP Settings; any provider such as Resend, Postmark or Amazon SES
+   works). Supabase's built-in sender is for testing only: it delivers a
+   couple of emails per hour, and only to your project's team members, so a
+   room of delegates signing in by magic link will mostly get nothing. Then
+   raise **Authentication → Rate Limits → emails per hour** to cover your
+   largest committee signing in at once.
 
 ### 3. Create a Google OAuth client
 
