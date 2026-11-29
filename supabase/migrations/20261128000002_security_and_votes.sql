@@ -63,7 +63,8 @@ create policy "delegates withdraw from the speakers list" on speakers_list for u
   using (delegate_id = current_app_user_id() and status = 'waiting' and not committee_conference_is_archived(committee_id))
   with check (delegate_id = current_app_user_id() and status = 'withdrawn');
 
--- Queue position and motion order come from created_at, so the server sets it.
+-- Motion order comes from created_at, so the server sets it. (The speakers_list trigger
+-- here was wrong: see 20261129000001.)
 create function stamp_created_at()
 returns trigger
 language plpgsql
