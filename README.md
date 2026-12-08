@@ -1,7 +1,8 @@
 # Dais
 
-Real-time Model UN committee management. Free, open source (AGPL-3.0), and
-multi-tenant — it ships with no pre-loaded committees, rooms, schedules, or
+Dais is free, open-source software for running a Model UN conference in real
+time, for the secretariat, chairs and delegates. It is MIT licensed and
+multi-tenant: it ships with no pre-loaded committees, rooms, schedules, or
 language assumptions. Every organization builds its own conference structure
 from an empty admin console. LINCOLNMUN is the first organization running a
 conference on it, but nothing about that conference lives in this codebase.
@@ -93,3 +94,7 @@ pnpm dev
 
 Visit `http://localhost:3000` — you'll be redirected to sign in, then to an
 empty admin dashboard where you can create your organization.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).

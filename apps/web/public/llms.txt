@@ -1,0 +1,15 @@
+# Dais
+
+> Dais is free, open-source software for running a Model UN conference in real time. The secretariat sets up committees, rooms, the country matrix and the schedule; chairs run the session from one console; and delegates follow along and take part from their phones. It works in English and Spanish, and any organization can sign up and build its own conference from an empty console.
+
+The code is MIT licensed and runs on Next.js and Supabase. Committee documents stay in the chair's own Google Drive.
+
+## What it does
+
+- Secretariat: conferences, rooms, committees, schedule, roster and announcements, with topics and a country matrix per committee, public delegate registration, rules of procedure per conference (quorum, majorities, motion precedence), awards, exports and archiving.
+- Chairs: the speakers list, moderated and unmoderated caucuses, motions ranked by precedence, voting, attendance with live quorum, the timer, a room display for the projector, notes oversight, review of working papers and resolutions, and awards.
+- Delegates: their place in the speaking order, motions and requests, notes to other delegates or the chair, working papers, draft resolutions and amendments with sponsors and signatories, and feedback on the chair, committee and conference.
+
+## Links
+
+- [Source code and setup guide](https://github.com/manavpurswani/committee-management-software)
