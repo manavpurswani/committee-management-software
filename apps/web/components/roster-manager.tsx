@@ -119,7 +119,7 @@ export function RosterManager({
             {members.map((member) => (
               <li key={member.id} className="text-sm">
                 <span className="font-medium">{member.displayName ?? member.email}</span>
-                {" — "}
+                {" · "}
                 {member.role}
                 {member.delegation ? ` (${member.delegation})` : ""}
               </li>

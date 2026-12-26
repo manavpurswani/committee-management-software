@@ -6,6 +6,8 @@
     "dev": "pnpm --filter web dev",
     "build": "pnpm --filter web build",
     "lint": "pnpm --filter web lint",
-    "type-check": "pnpm --filter web type-check"
+    "type-check": "pnpm --filter web type-check",
+    "test": "pnpm --filter web test",
+    "e2e": "pnpm --filter web e2e"
   }
 }

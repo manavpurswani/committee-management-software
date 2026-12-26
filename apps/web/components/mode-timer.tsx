@@ -1,31 +1,27 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { formatClock, secondsLeft, useNow } from "@/lib/clock";
 
+/** Time left in the current caucus. Pauses with the session clock. */
 export function ModeTimer({
   startedAt,
   totalSeconds,
+  pausedAt = null,
+  className = "",
 }: {
-  startedAt: string;
+  startedAt: string | null;
   totalSeconds: number;
+  pausedAt?: string | null;
+  className?: string;
 }) {
-  const [now, setNow] = useState(() => Date.now());
-
-  useEffect(() => {
-    const interval = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(interval);
-  }, []);
-
-  const elapsed = Math.floor((now - new Date(startedAt).getTime()) / 1000);
-  const remaining = Math.max(totalSeconds - elapsed, 0);
-  const minutes = Math.floor(remaining / 60);
-  const seconds = remaining % 60;
-
+  const now = useNow(!pausedAt);
+  const remaining = secondsLeft(startedAt, totalSeconds, pausedAt, now);
   return (
     <span
-      className={`font-mono text-lg tabular-nums ${remaining === 0 ? "text-red-600" : ""}`}
+      role="timer"
+      className={`font-mono tabular-nums ${remaining === 0 ? "text-red-600 dark:text-red-400" : ""} ${className}`}
     >
-      {minutes}:{seconds.toString().padStart(2, "0")}
+      {formatClock(remaining)}
     </span>
   );
 }

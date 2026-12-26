@@ -1,35 +1,29 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { formatClock, secondsLeft, useNow } from "@/lib/clock";
 
-// Derives remaining time from the shared called_at timestamp + duration,
-// rather than starting a client-local countdown — so every viewer's clock
-// stays in sync with the same underlying moment, not whenever their own
-// browser happened to render this component.
+// Derived from the shared called_at timestamp and the speaking time, not a
+// local countdown, so every screen in the room shows the same second.
 export function SpeakingTimer({
   calledAt,
   speakingSeconds,
+  pausedAt = null,
+  className = "",
 }: {
   calledAt: string;
   speakingSeconds: number;
+  pausedAt?: string | null;
+  className?: string;
 }) {
-  const [now, setNow] = useState(() => Date.now());
-
-  useEffect(() => {
-    const interval = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(interval);
-  }, []);
-
-  const elapsed = Math.floor((now - new Date(calledAt).getTime()) / 1000);
-  const remaining = Math.max(speakingSeconds - elapsed, 0);
-  const minutes = Math.floor(remaining / 60);
-  const seconds = remaining % 60;
-
+  const now = useNow(!pausedAt);
+  const remaining = secondsLeft(calledAt, speakingSeconds, pausedAt, now);
+  const low = remaining > 0 && remaining <= 10;
   return (
     <span
-      className={`font-mono text-lg tabular-nums ${remaining === 0 ? "text-red-600" : ""}`}
+      role="timer"
+      className={`font-mono tabular-nums ${remaining === 0 ? "text-red-600 dark:text-red-400" : low ? "text-amber-600 dark:text-amber-400" : ""} ${className}`}
     >
-      {minutes}:{seconds.toString().padStart(2, "0")}
+      {formatClock(remaining)}
     </span>
   );
 }

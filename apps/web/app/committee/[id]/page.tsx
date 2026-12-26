@@ -2,7 +2,6 @@ import type { AttendanceMember } from "@/components/attendance-panel";
 import { ChairQueueView, type SpeakerRow } from "@/components/chair-queue-view";
 import { DelegateQueueView } from "@/components/delegate-queue-view";
 import { requireCommitteeAccess } from "@/lib/auth/committee-access";
-import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import type { Database, FeedbackAbout } from "@/lib/supabase/database.types";
 import type { FloorExtrasData } from "@/components/floor-extras";
 import { normalizeRules } from "@/lib/rules";
@@ -175,16 +174,9 @@ export default async function CommitteeFloorPage({
     delegateName: requestUserRows?.find((u) => u.id === row.delegate_id)?.display_name ?? null,
   }));
 
-  // drive_links is only readable by its own chair under RLS, so checking
-  // whether a link exists at all (needed by every role to decide whether
-  // to show the upload form) has to go through the service-role client —
-  // it's still just an existence check, never exposing the token itself.
-  const { data: driveLink } = await createServiceRoleClient()
-    .from("drive_links")
-    .select("committee_id")
-    .eq("committee_id", id)
-    .maybeSingle();
-  const driveConnected = Boolean(driveLink);
+  // drive_links (which holds the token) is readable only by its own chair;
+  // everyone else asks the database whether a Drive folder exists.
+  const { data: driveConnected } = await supabase.rpc("committee_has_drive", { comm_id: id });
 
   const { data: documentRows } = await supabase
     .from("documents")
@@ -277,7 +269,7 @@ export default async function CommitteeFloorPage({
         sessionDate={sessionDate}
         requests={requests}
         documents={documents}
-        driveConnected={driveConnected}
+        driveConnected={Boolean(driveConnected)}
         announcements={announcements}
         conferenceId={committee.conference_id}
         extras={extras}
@@ -295,7 +287,7 @@ export default async function CommitteeFloorPage({
       votes={voteRows ?? []}
       requests={requests}
       documents={documents}
-      driveConnected={driveConnected}
+      driveConnected={Boolean(driveConnected)}
       currentUserId={appUserId}
       canJoin={membership.role === "delegate"}
       announcements={announcements}

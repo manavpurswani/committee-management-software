@@ -1,4 +1,3 @@
-import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { RosterManager } from "@/components/roster-manager";
 import { requireConferenceAccess } from "@/lib/auth/current-org";
 import type { Database } from "@/lib/supabase/database.types";
@@ -56,11 +55,14 @@ export default async function RosterPage({
       .map((row) => row.user_id)
       .filter((value): value is string => Boolean(value));
 
-    const { data: userRows } =
+    // Peers never see emails (delegates are often minors); the database gives them to this conference's admins only.
+    const [{ data: userRows }, { data: emailRows }] =
       userIds.length > 0
-        ? // Emails aren't readable through RLS (delegates are often minors); this page already checked the caller is an org admin.
-          await createServiceRoleClient().from("users").select("id, display_name, email").in("id", userIds)
-        : { data: [] };
+        ? await Promise.all([
+            supabase.from("users").select("id, display_name").in("id", userIds),
+            supabase.rpc("conference_member_emails", { conf_id: id }),
+          ])
+        : [{ data: [] }, { data: [] }];
 
     members = (memberRows ?? []).map((row) => {
       const user = userRows?.find((u) => u.id === row.user_id);
@@ -69,7 +71,7 @@ export default async function RosterPage({
         role: row.role,
         delegation: row.delegation,
         displayName: user?.display_name ?? null,
-        email: user?.email ?? null,
+        email: emailRows?.find((e) => e.user_id === row.user_id)?.email ?? null,
       };
     });
   }

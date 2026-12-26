@@ -57,6 +57,40 @@ export interface ConferenceRules {
   motion_order?: MotionType[];
 }
 
+export interface RegistrationForm {
+  id: string;
+  name: string;
+  note: string | null;
+  start_date: string | null;
+  end_date: string | null;
+  open: boolean;
+  committees: { id: string; name: string }[];
+}
+
+export interface CommitteeDisplay {
+  name: string;
+  mode: SessionMode | null;
+  topic: string | null;
+  mode_started_at: string | null;
+  paused_at: string | null;
+  total_time_seconds: number | null;
+  speaking_time_seconds: number | null;
+  /** The speaking delegation (a country), never a person's name. */
+  speaking: string | null;
+  speaking_called_at: string | null;
+  waiting_count: number;
+  upcoming: (string | null)[];
+}
+
+export interface JoinCodeInfo {
+  role: CommitteeRole;
+  committee: string;
+  conference: string;
+  /** Matrix delegations nobody holds yet. */
+  delegations: string[];
+  has_matrix: boolean;
+}
+
 export interface Database {
   public: {
     Tables: {
@@ -224,6 +258,8 @@ export interface Database {
           status: string;
           started_at: string;
           mode_started_at: string;
+          /** When the chair paused the clock; null while it runs. */
+          paused_at: string | null;
           ended_at: string | null;
         };
         Insert: Partial<Database["public"]["Tables"]["sessions"]["Row"]> & {
@@ -519,6 +555,54 @@ export interface Database {
           org_contact_email?: string | null;
         };
         Returns: Database["public"]["Tables"]["organizations"]["Row"];
+      };
+      registration_form: {
+        Args: { conf_id: string };
+        Returns: RegistrationForm | null;
+      };
+      submit_registration: {
+        Args: {
+          conf_id: string;
+          p_name: string;
+          p_email: string;
+          p_school?: string | null;
+          p_committees?: string[];
+          p_countries?: string | null;
+          p_experience?: string | null;
+        };
+        Returns: "ok" | "closed" | "invalid" | "duplicate" | "busy";
+      };
+      committee_display: {
+        Args: { comm_id: string };
+        Returns: CommitteeDisplay | null;
+      };
+      join_code_info: {
+        Args: { p_code: string };
+        Returns: JoinCodeInfo | null;
+      };
+      claim_join_code: {
+        Args: { p_code: string; p_delegation?: string | null };
+        Returns: string;
+      };
+      ensure_my_profile: {
+        Args: Record<string, never>;
+        Returns: string | null;
+      };
+      claim_my_invites: {
+        Args: Record<string, never>;
+        Returns: number;
+      };
+      conference_member_emails: {
+        Args: { conf_id: string };
+        Returns: { user_id: string; email: string }[];
+      };
+      set_session_paused: {
+        Args: { sess: string; pause: boolean };
+        Returns: undefined;
+      };
+      committee_has_drive: {
+        Args: { comm_id: string };
+        Returns: boolean;
       };
     };
     Enums: Record<string, never>;

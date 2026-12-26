@@ -1,42 +1,27 @@
 import { NextResponse } from "next/server";
-import { claimInviteByCode } from "@/lib/invites/claim";
 import { createClient } from "@/lib/supabase/server";
 
-export async function POST(request: Request) {
-  const { code, delegation } = await request.json();
+const KNOWN_ERRORS = ["invalid_code", "delegation_taken", "delegation_required", "not_signed_in"] as const;
 
-  if (typeof code !== "string" || !code) {
+export async function POST(request: Request) {
+  const body = await request.json().catch(() => null);
+  const code = body?.code;
+  const delegation = body?.delegation;
+
+  if (typeof code !== "string" || !code || code.length > 64) {
     return NextResponse.json({ error: "missing_code" }, { status: 400 });
   }
 
   const supabase = await createClient();
-  const {
-    data: { user: authUser },
-  } = await supabase.auth.getUser();
+  const { data: committeeId, error } = await supabase.rpc("claim_join_code", {
+    p_code: code,
+    p_delegation: typeof delegation === "string" && delegation ? delegation.slice(0, 120) : null,
+  });
 
-  if (!authUser) {
-    return NextResponse.json({ error: "not_authenticated" }, { status: 401 });
+  if (error || !committeeId) {
+    const known = KNOWN_ERRORS.find((k) => error?.message?.includes(k));
+    return NextResponse.json({ error: known ?? "failed" }, { status: known === "not_signed_in" ? 401 : 400 });
   }
 
-  const { data: appUser } = await supabase
-    .from("users")
-    .select("id")
-    .eq("auth_user_id", authUser.id)
-    .single();
-
-  if (!appUser) {
-    return NextResponse.json({ error: "not_authenticated" }, { status: 401 });
-  }
-
-  const result = await claimInviteByCode(
-    appUser.id,
-    code,
-    typeof delegation === "string" && delegation ? delegation : null
-  );
-
-  if ("error" in result) {
-    return NextResponse.json({ error: result.error }, { status: 400 });
-  }
-
-  return NextResponse.json({ committeeId: result.committeeId });
+  return NextResponse.json({ committeeId });
 }

@@ -13,7 +13,7 @@
   },
   "auth": {
     "signInTitle": "Sign in to Dais",
-    "signInSubtitle": "We'll email you a magic link — no password needed.",
+    "signInSubtitle": "We'll email you a sign-in link. No password needed.",
     "emailLabel": "Email address",
     "emailPlaceholder": "you@example.com",
     "sendMagicLink": "Send magic link",
@@ -21,7 +21,9 @@
     "continueWithGoogle": "Continue with Google",
     "checkYourEmail": "Check your email",
     "checkYourEmailBody": "We sent a sign-in link to {email}. Open it on this device to continue.",
-    "errorGeneric": "Something went wrong. Please try again."
+    "errorGeneric": "Something went wrong. Please try again.",
+    "error_link_expired": "That sign-in link has expired or was already used. Send yourself a new one.",
+    "error_profile": "We couldn't finish signing you in. Try again in a moment."
   },
   "orgSignup": {
     "title": "Set up your organization",
@@ -29,11 +31,11 @@
     "orgNameLabel": "Organization name",
     "orgNamePlaceholder": "e.g. Lincoln MUN",
     "slugLabel": "URL slug",
-    "slugHelp": "Used in links — lowercase letters, numbers, and hyphens only.",
+    "slugHelp": "Used in links. Lowercase letters, numbers and hyphens only.",
     "contactEmailLabel": "Contact email (optional)",
     "createOrganization": "Create organization",
-    "errorSlugTaken": "That slug is already in use — try another.",
-    "notForDelegatesNotice": "This creates a brand-new organization account — only do this if you're setting up Dais for the first time as a conference organizer. If you were invited as a chair or delegate, you don't need this: use the invite link or join code your organizer sent you instead."
+    "errorSlugTaken": "That short name is taken. Try another.",
+    "notForDelegatesNotice": "This creates a new organization. Only do this if you are setting up Dais for your conference. Invited as a chair or delegate? You don't need this: open the invite link or join code your organizer sent you."
   },
   "adminDashboard": {
     "title": "Conferences",
@@ -64,7 +66,7 @@
     "archivedBadge": "Archived",
     "archive": "Archive conference",
     "unarchive": "Unarchive conference",
-    "archiveHelp": "Freezes this conference — no further changes to its committees, rosters, schedule, or live session data.",
+    "archiveHelp": "Freezes this conference: no more changes to its committees, rosters, schedule or session data.",
     "archivedHelp": "This conference is archived and read-only. Unarchive it to make changes again.",
     "archiveConfirm": "Archive this conference? No further changes can be made to its committees, rosters, schedule, or session data until it's unarchived.",
     "unarchiveConfirm": "Unarchive this conference? This makes it editable again.",
@@ -133,7 +135,7 @@
     "delegationLabel": "Delegation (optional)",
     "delegationPlaceholder": "e.g. France",
     "addInvite": "Add to roster",
-    "addInviteHelp": "This doesn't send an email — Dais doesn't have email sending set up yet. Tell this person directly to sign in at the site with this exact email address; they'll be added to the committee automatically the first time they do.",
+    "addInviteHelp": "Dais doesn't email this person. Tell them to sign in with this exact email address, and they join the committee the first time they do.",
     "errorGeneric": "Something went wrong. Please try again.",
     "joinCodeTitle": "Open join codes",
     "generateChairCode": "Generate chair join code",
@@ -252,7 +254,7 @@
     "fileLabel": "File",
     "upload": "Upload",
     "errorGeneric": "Something went wrong. Please try again.",
-    "errorReauth": "Google Drive needs to be reconnected — ask your chair to reconnect it from this page.",
+    "errorReauth": "Google Drive needs reconnecting. Ask your chair to reconnect it on this page.",
     "type_resolution": "Resolution",
     "type_amendment": "Amendment",
     "type_position_paper": "Position paper",
@@ -290,17 +292,33 @@
     "mode_unmoderated_caucus": "Unmoderated caucus",
     "mode_voting_procedure": "Vote in progress",
     "mode_suspended": "Suspended",
-    "mode_not_started": "Not started"
+    "mode_not_started": "Not started",
+    "paused": "Paused",
+    "timeLeft": "Time left",
+    "caucusLeft": "Caucus time left"
   },
   "join": {
     "title": "Join a committee",
-    "subtitle": "You've been invited using an open join code. Add your delegation if you know it — a chair can also assign it later.",
+    "subtitle": "You've been invited with an open join code. Add your delegation if you know it; a chair can also set it later.",
     "delegationLabel": "Delegation (optional)",
     "delegationPlaceholder": "e.g. France",
     "submit": "Join committee",
     "successTitle": "You're in",
-    "successBody": "You've been added to the committee. The committee floor isn't open yet — check back once your chairs start the session.",
-    "errorGeneric": "That code isn't valid or has been revoked."
+    "successBody": "You're on the committee. The floor opens when your chairs start the session.",
+    "errorGeneric": "Something went wrong. Try again, or ask your chair.",
+    "invalidTitle": "This join link doesn't work",
+    "invalidBody": "It may have been turned off, or the conference has ended. Ask your chair or the secretariat for a new one.",
+    "joinCommittee": "Join {committee}",
+    "as_delegate": "You'll join as a delegate.",
+    "as_chair": "You'll join as a chair.",
+    "as_observer": "You'll join as an observer.",
+    "pickDelegation": "Your delegation",
+    "pickDelegationPlaceholder": "Choose the country you represent",
+    "noneLeft": "Every delegation is taken. Ask your chair.",
+    "delegationHint": "You can leave this empty. Your chair can set it later.",
+    "joining": "Joining…",
+    "errorTaken": "Someone already holds that delegation. Pick another or ask your chair.",
+    "errorRequired": "Choose your delegation first."
   },
   "notes": {
     "title": "Notes",
@@ -458,6 +476,8 @@
     "error_closed": "Registration has closed.",
     "error_invalid": "Check your name and email.",
     "error_duplicate": "This email is already registered.",
-    "error_failed": "Something went wrong. Try again."
+    "error_failed": "Something went wrong. Try again.",
+    "error_busy": "Lots of people are registering right now. Try again in a minute.",
+    "metaTitle": "Register"
   }
 }

@@ -160,7 +160,7 @@ export function RaiseMotionForm({
           <ul className="flex flex-col gap-1 text-sm">
             {myMotions.map((motion) => (
               <li key={motion.id} className="text-neutral-600 dark:text-neutral-400">
-                {t(`type_${motion.motion_type}`)} — {t(`status_${motion.status}`)}
+                {t(`type_${motion.motion_type}`)} · {t(`status_${motion.status}`)}
               </li>
             ))}
           </ul>

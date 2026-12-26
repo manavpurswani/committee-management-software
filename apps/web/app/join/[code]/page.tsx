@@ -2,13 +2,13 @@ import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { JoinForm } from "@/components/join-form";
 import { createClient } from "@/lib/supabase/server";
-import { createServiceRoleClient } from "@/lib/supabase/service-role";
 
-export default async function JoinPage({
-  params,
-}: {
-  params: Promise<{ code: string }>;
-}) {
+export async function generateMetadata() {
+  const t = await getTranslations("join");
+  return { title: `${t("title")} · Dais`, robots: { index: false } };
+}
+
+export default async function JoinPage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
   const supabase = await createClient();
 
@@ -20,23 +20,18 @@ export default async function JoinPage({
     redirect(`/sign-in?next=${encodeURIComponent(`/join/${code}`)}`);
   }
 
-  // Looked up with the service-role client since invites are only readable
-  // by org admins under normal RLS — the person claiming a code isn't one.
-  const { data: invite } = await createServiceRoleClient()
-    .from("invites")
-    .select("role, status")
-    .eq("invite_code", code)
-    .maybeSingle();
+  // The database answers for open codes only, with just what this page shows.
+  const { data: info } = await supabase.rpc("join_code_info", { p_code: code });
 
-  if (!invite || invite.status !== "pending") {
+  if (!info) {
     const t = await getTranslations("join");
     return (
-      <div className="mx-auto flex max-w-sm flex-col gap-2 px-6 py-24 text-center">
-        <h1 className="text-xl font-semibold">{t("title")}</h1>
-        <p className="text-sm text-red-600">{t("errorGeneric")}</p>
-      </div>
+      <main className="mx-auto flex max-w-sm flex-col gap-2 px-6 py-24 text-center">
+        <h1 className="text-xl font-semibold">{t("invalidTitle")}</h1>
+        <p className="text-sm text-neutral-600 dark:text-neutral-400">{t("invalidBody")}</p>
+      </main>
     );
   }
 
-  return <JoinForm code={code} role={invite.role} />;
+  return <JoinForm code={code} info={info} />;
 }

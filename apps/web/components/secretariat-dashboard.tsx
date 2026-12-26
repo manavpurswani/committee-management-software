@@ -41,7 +41,7 @@ export function SecretariatDashboard({ committees }: { committees: CommitteeStat
             className={`text-sm ${committee.hasStuckRequest ? "font-medium text-red-600" : "text-neutral-500"}`}
           >
             {t("pendingRequests", { count: committee.pendingRequestCount })}
-            {committee.hasStuckRequest ? ` — ${t("stuckFlag")}` : ""}
+            {committee.hasStuckRequest ? ` · ${t("stuckFlag")}` : ""}
           </p>
         </Link>
       ))}

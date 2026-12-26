@@ -104,7 +104,7 @@ export async function GET(request: NextRequest) {
     ? await supabase.from("conferences").select("name").eq("id", committee.conference_id).single()
     : { data: null };
 
-  const folderName = `Dais — ${committee?.name ?? "Committee"} — ${conference?.name ?? "Conference"}`;
+  const folderName = `Dais · ${committee?.name ?? "Committee"} · ${conference?.name ?? "Conference"}`;
   const folderId = await createDriveFolder(tokens.access_token, folderName);
 
   await supabase.from("drive_links").upsert(
