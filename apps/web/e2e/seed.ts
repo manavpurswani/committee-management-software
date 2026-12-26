@@ -20,7 +20,7 @@ export interface Seeded {
  * `delegateCount` delegates holding the first countries. Every name and
  * address is invented (example.test).
  */
-export async function seedConference(delegateCount = 8): Promise<Seeded> {
+export async function seedConference(delegateCount = 8, mode: "gsl" | "not_started" = "gsl"): Promise<Seeded> {
   const sb = admin();
   const prefix = `t${Date.now().toString(36)}`;
   const emails = {
@@ -62,7 +62,7 @@ export async function seedConference(delegateCount = 8): Promise<Seeded> {
   ]);
   const { data: session } = await sb
     .from("sessions")
-    .insert({ committee_id: committee!.id, mode: "gsl", speaking_time_seconds: 60, status: "active" })
+    .insert({ committee_id: committee!.id, mode, speaking_time_seconds: 60, status: "active" })
     .select("id")
     .single();
   return { prefix, orgId: org!.id, conferenceId: conf!.id, committeeId: committee!.id, sessionId: session!.id, emails };

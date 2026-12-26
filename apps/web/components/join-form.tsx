@@ -73,7 +73,7 @@ export function JoinForm({ code, info }: { code: string; info: JoinCodeInfo }) {
         <button
           type="submit"
           disabled={status === "saving" || (pickFromMatrix && info.delegations.length === 0)}
-          className="min-h-11 rounded-md bg-accent px-3 py-2 text-base font-medium text-white transition-transform duration-100 active:scale-[0.98] disabled:opacity-50"
+          className="min-h-11 rounded-md bg-accent px-3 py-2 text-base font-medium text-accent-ink transition-transform duration-100 active:scale-[0.98] disabled:opacity-50"
         >
           {status === "saving" ? t("joining") : t("submit")}
         </button>

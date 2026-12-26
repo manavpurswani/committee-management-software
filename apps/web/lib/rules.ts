@@ -25,6 +25,8 @@ export interface Rules {
   simpleMajority: number;
   substantiveMajority: number;
   motionOrder: MotionType[];
+  /** What a majority is a share of: delegations voting yes or no, or every delegation present. */
+  majorityBase: "voting" | "present";
 }
 
 const clamp = (v: unknown, fallback: number) => (typeof v === "number" && v > 0 && v <= 1 ? v : fallback);
@@ -37,6 +39,7 @@ export function normalizeRules(raw: ConferenceRules | null | undefined): Rules {
     substantiveMajority: clamp(raw?.substantive_majority, 2 / 3),
     // Anything the conference didn't rank keeps the default order, after its own list.
     motionOrder: [...order, ...DEFAULT_MOTION_ORDER.filter((m) => !order.includes(m))],
+    majorityBase: raw?.majority_base === "present" ? "present" : "voting",
   };
 }
 
@@ -60,4 +63,31 @@ export function votesToPass(motionType: MotionType, votingMembers: number, rules
   const substantive = motionType === "vote_on_resolution" || motionType === "vote_on_amendment";
   const share = substantive ? rules.substantiveMajority : rules.simpleMajority;
   return share === 0.5 ? Math.floor(votingMembers / 2) + 1 : Math.ceil(votingMembers * share);
+}
+
+export interface Tally {
+  for: number;
+  against: number;
+  abstain: number;
+  /** The number a majority is taken of. */
+  base: number;
+  needed: number;
+  passes: boolean;
+}
+
+/**
+ * Counts a vote under the conference's rules. With base "voting",
+ * abstentions don't count; with base "present", every delegation present
+ * counts, so abstaining works like voting no.
+ */
+export function tallyVote(
+  motionType: MotionType,
+  counts: { for: number; against: number; abstain: number },
+  present: number,
+  rules: Rules
+): Tally {
+  const voting = counts.for + counts.against;
+  const base = rules.majorityBase === "present" ? Math.max(present, voting + counts.abstain) : voting;
+  const needed = base === 0 ? 1 : votesToPass(motionType, base, rules);
+  return { ...counts, base, needed, passes: base > 0 && counts.for >= needed };
 }

@@ -55,6 +55,10 @@ export interface ConferenceRules {
   simple_majority?: number;
   substantive_majority?: number;
   motion_order?: MotionType[];
+  /** "voting": share of those voting yes or no (UNA-USA, NMUN). "present": share of delegations present. */
+  majority_base?: "voting" | "present";
+  /** Name of the preset the secretariat started from, for display only. */
+  preset?: string;
 }
 
 export interface RegistrationForm {
@@ -89,6 +93,16 @@ export interface JoinCodeInfo {
   /** Matrix delegations nobody holds yet. */
   delegations: string[];
   has_matrix: boolean;
+}
+
+/** How a closed vote came out. `method` says how the chair counted it. */
+export interface VoteTally {
+  for: number;
+  against: number;
+  abstain: number;
+  needed: number;
+  voting: number;
+  method?: "devices" | "placards" | "roll_call";
 }
 
 export interface Database {
@@ -279,6 +293,8 @@ export interface Database {
           joined_at: string;
           called_at: string | null;
           finished_at: string | null;
+          delegation: string | null;
+          position: number | null;
         };
         Insert: Partial<Database["public"]["Tables"]["speakers_list"]["Row"]> & {
           committee_id: string;
@@ -300,7 +316,8 @@ export interface Database {
           resolved_at: string | null;
           resolved_by: string | null;
           result: "passed" | "failed" | null;
-          vote_tally: { for: number; against: number; abstain: number; needed: number; voting: number } | null;
+          vote_tally: VoteTally | null;
+          delegation: string | null;
         };
         Insert: Partial<Database["public"]["Tables"]["motions"]["Row"]> & {
           committee_id: string;
@@ -316,6 +333,7 @@ export interface Database {
           delegate_id: string | null;
           value: VoteValue;
           cast_at: string;
+          delegation: string | null;
         };
         Insert: Partial<Database["public"]["Tables"]["votes"]["Row"]> & {
           motion_id: string;
@@ -349,6 +367,7 @@ export interface Database {
           session_date: string;
           present: boolean;
           present_and_voting: boolean;
+          delegation: string | null;
         };
         Insert: Partial<Database["public"]["Tables"]["attendance"]["Row"]> & {
           committee_id: string;
@@ -595,6 +614,10 @@ export interface Database {
       conference_member_emails: {
         Args: { conf_id: string };
         Returns: { user_id: string; email: string }[];
+      };
+      give_floor: {
+        Args: { p_entry: string };
+        Returns: undefined;
       };
       set_session_paused: {
         Args: { sess: string; pause: boolean };

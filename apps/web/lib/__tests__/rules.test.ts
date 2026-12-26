@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_MOTION_ORDER, normalizeRules, quorumNeeded, rankMotions, votesToPass } from "@/lib/rules";
+import { DEFAULT_MOTION_ORDER, normalizeRules, quorumNeeded, rankMotions, tallyVote, votesToPass } from "@/lib/rules";
 import { formatClock, secondsLeft } from "@/lib/clock";
 
 describe("rules of procedure", () => {
@@ -70,5 +70,33 @@ describe("clock", () => {
   it("formats minutes and seconds", () => {
     expect(formatClock(605)).toBe("10:05");
     expect(formatClock(9)).toBe("0:09");
+  });
+});
+
+describe("tallyVote", () => {
+  it("ignores abstentions when the base is those voting", () => {
+    const r = normalizeRules({});
+    const t = tallyVote("vote_on_resolution", { for: 8, against: 4, abstain: 6 }, 18, r);
+    expect(t.base).toBe(12);
+    expect(t.needed).toBe(8);
+    expect(t.passes).toBe(true);
+  });
+
+  it("counts every delegation present when the base is present", () => {
+    const r = normalizeRules({ majority_base: "present" });
+    const t = tallyVote("vote_on_resolution", { for: 8, against: 4, abstain: 6 }, 18, r);
+    expect(t.base).toBe(18);
+    expect(t.needed).toBe(12);
+    expect(t.passes).toBe(false);
+  });
+
+  it("a procedural simple majority needs more than half", () => {
+    const r = normalizeRules({});
+    expect(tallyVote("moderated_caucus", { for: 5, against: 5, abstain: 0 }, 10, r).passes).toBe(false);
+    expect(tallyVote("moderated_caucus", { for: 6, against: 5, abstain: 0 }, 11, r).passes).toBe(true);
+  });
+
+  it("an empty vote never passes", () => {
+    expect(tallyVote("open_gsl", { for: 0, against: 0, abstain: 0 }, 0, normalizeRules({})).passes).toBe(false);
   });
 });

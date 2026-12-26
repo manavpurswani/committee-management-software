@@ -47,7 +47,7 @@ select
   (select id from users where email = 'del-b@example.test') as del_b;
 grant select on ids to anon, authenticated;
 
-select is((select count(*)::int from users where email like '%@example.test'), 8, 'signing up creates a profile row');
+select is((select count(*)::int from users where auth_user_id in (select id from auth.users where email like '%@example.test' and id::text like '00000000-0000-0000-0000-%')), 8, 'signing up creates a profile row');
 
 insert into organizations (id, name, slug) values
   ('10000000-0000-0000-0000-00000000000a', 'Example Org A', 'example-a'),
