@@ -1,7 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import { register, type RegisterState } from "@/app/register/[id]/actions";
 
 function Submit() {
@@ -16,7 +17,7 @@ function Submit() {
 
 export function RegisterForm({ conferenceId, committees }: { conferenceId: string; committees: { id: string; name: string }[] }) {
   const t = useTranslations("register");
-  const [state, action] = useFormState<RegisterState, FormData>(register.bind(null, conferenceId), { ok: false, error: null });
+  const [state, action] = useActionState<RegisterState, FormData>(register.bind(null, conferenceId), { ok: false, error: null });
   const input = "w-full rounded border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-700";
 
   if (state.ok) {

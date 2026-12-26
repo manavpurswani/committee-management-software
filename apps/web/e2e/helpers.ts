@@ -1,3 +1,4 @@
+import os from "node:os";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import type { Browser, BrowserContext, Page } from "@playwright/test";
@@ -86,6 +87,6 @@ export async function latestMagicLink(email: string): Promise<string> {
 
 export async function shot(page: Page, name: string) {
   // Screenshots go outside the repo (SHOTS_DIR, or the OS temp folder).
-  const dir = process.env.SHOTS_DIR ?? path.join(require("node:os").tmpdir(), "dais-shots");
+  const dir = process.env.SHOTS_DIR ?? path.join(os.tmpdir(), "dais-shots");
   await page.screenshot({ path: path.join(dir, `${name}.png`), fullPage: true });
 }

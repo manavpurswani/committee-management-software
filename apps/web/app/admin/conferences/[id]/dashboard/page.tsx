@@ -3,6 +3,11 @@ import { requireConferenceAccess } from "@/lib/auth/current-org";
 
 const STUCK_THRESHOLD_MS = 5 * 60 * 1000;
 
+/** Requests older than this have waited too long for a chair. */
+function stuckCutoff() {
+  return Date.now() - STUCK_THRESHOLD_MS;
+}
+
 export default async function DashboardPage({
   params,
 }: {
@@ -42,9 +47,9 @@ export default async function DashboardPage({
         .eq("committee_id", committee.id)
         .eq("status", "pending");
 
-      const now = Date.now();
+      const cutoff = stuckCutoff();
       const hasStuckRequest = (pendingRequests ?? []).some(
-        (request) => now - new Date(request.created_at).getTime() > STUCK_THRESHOLD_MS
+        (request) => new Date(request.created_at).getTime() < cutoff
       );
 
       return {

@@ -29,13 +29,14 @@
     "title": "Configura tu organización",
     "subtitle": "Esta será la cuenta bajo la que vivirá cada conferencia que organices.",
     "orgNameLabel": "Nombre de la organización",
-    "orgNamePlaceholder": "ej. Lincoln MUN",
+    "orgNamePlaceholder": "p. ej., MUN del Colegio Ejemplo",
     "slugLabel": "Slug de URL",
     "slugHelp": "Se usa en los enlaces. Solo minúsculas, números y guiones.",
     "contactEmailLabel": "Correo de contacto (opcional)",
     "createOrganization": "Crear organización",
     "errorSlugTaken": "Ese nombre corto ya está en uso. Prueba con otro.",
-    "notForDelegatesNotice": "Esto crea una organización nueva. Hazlo solo si estás configurando Dais para tu conferencia. ¿Te invitaron como chair o delegado? No necesitas esto: abre el enlace o el código que te envió la organización."
+    "notForDelegatesNotice": "Esto crea una organización nueva. Hazlo solo si estás configurando Dais para tu conferencia. ¿Te invitaron como chair o delegado? No necesitas esto: abre el enlace o el código que te envió la organización.",
+    "errorGeneric": "Algo salió mal. Inténtalo de nuevo."
   },
   "adminDashboard": {
     "title": "Conferencias",
@@ -48,7 +49,7 @@
   "conferences": {
     "newTitle": "Nueva conferencia",
     "nameLabel": "Nombre de la conferencia",
-    "namePlaceholder": "ej. LINCOLNMUN I",
+    "namePlaceholder": "p. ej., MUN Ejemplo 2027",
     "venueLabel": "Sede",
     "startDateLabel": "Fecha de inicio",
     "endDateLabel": "Fecha de fin",

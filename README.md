@@ -4,8 +4,7 @@ Dais is free, open-source software for running a Model UN conference in real
 time, for the secretariat, chairs and delegates. It is MIT licensed and
 multi-tenant: it ships with no pre-loaded committees, rooms, schedules, or
 language assumptions. Every organization builds its own conference structure
-from an empty admin console. LINCOLNMUN is the first organization running a
-conference on it, but nothing about that conference lives in this codebase.
+from an empty admin console, and no conference's data lives in this codebase.
 
 ## What it covers
 

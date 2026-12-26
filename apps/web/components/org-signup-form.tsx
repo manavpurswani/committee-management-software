@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -14,6 +15,7 @@ function slugify(value: string) {
 
 export function OrgSignupForm() {
   const t = useTranslations("orgSignup");
+  const router = useRouter();
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [slugEdited, setSlugEdited] = useState(false);
@@ -43,15 +45,14 @@ export function OrgSignupForm() {
     if (error) {
       setStatus("error");
       setErrorMessage(
-        error.message.includes("duplicate") ? t("errorSlugTaken") : error.message
+        error.message.includes("duplicate") ? t("errorSlugTaken") : t("errorGeneric")
       );
       return;
     }
 
-    // A hard reload (not router.refresh()) so this reliably reflects the
-    // new organization regardless of client-side router/cache quirks —
-    // this only runs once per account, so the extra reload cost is fine.
-    window.location.href = "/admin";
+    // Refresh so the admin layout re-reads the new membership.
+    router.push("/admin");
+    router.refresh();
   }
 
   return (

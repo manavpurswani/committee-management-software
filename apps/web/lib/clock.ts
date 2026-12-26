@@ -16,6 +16,8 @@ export function useServerOffset(serverNow: string | undefined) {
     if (!serverNow) return;
     // Render-to-hydration latency is a few hundred ms at most; ignore offsets smaller than that.
     const diff = new Date(serverNow).getTime() - Date.now();
+    // Runs once per server timestamp; the clock offset can only be measured after hydration.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setOffset(Math.abs(diff) > 1500 ? diff : 0);
   }, [serverNow]);
   return offset;

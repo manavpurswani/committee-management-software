@@ -29,13 +29,14 @@
     "title": "Set up your organization",
     "subtitle": "This becomes the account every conference you run lives under.",
     "orgNameLabel": "Organization name",
-    "orgNamePlaceholder": "e.g. Lincoln MUN",
+    "orgNamePlaceholder": "e.g. Example High School MUN",
     "slugLabel": "URL slug",
     "slugHelp": "Used in links. Lowercase letters, numbers and hyphens only.",
     "contactEmailLabel": "Contact email (optional)",
     "createOrganization": "Create organization",
     "errorSlugTaken": "That short name is taken. Try another.",
-    "notForDelegatesNotice": "This creates a new organization. Only do this if you are setting up Dais for your conference. Invited as a chair or delegate? You don't need this: open the invite link or join code your organizer sent you."
+    "notForDelegatesNotice": "This creates a new organization. Only do this if you are setting up Dais for your conference. Invited as a chair or delegate? You don't need this: open the invite link or join code your organizer sent you.",
+    "errorGeneric": "Something went wrong. Please try again."
   },
   "adminDashboard": {
     "title": "Conferences",
@@ -48,7 +49,7 @@
   "conferences": {
     "newTitle": "New conference",
     "nameLabel": "Conference name",
-    "namePlaceholder": "e.g. LINCOLNMUN I",
+    "namePlaceholder": "e.g. Example MUN 2027",
     "venueLabel": "Venue",
     "startDateLabel": "Start date",
     "endDateLabel": "End date",
