@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import type { Browser, BrowserContext, Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import WebSocket from "ws";
 
 // Reads apps/web/.env.local (written for the local stack) without printing it.
 function env(name: string): string {
@@ -20,7 +21,11 @@ export const MAILPIT = process.env.MAILPIT_URL ?? "http://127.0.0.1:4425";
 const PASSWORD = "dais-e2e-password-1";
 
 export function admin() {
-  return createClient(SUPABASE_URL, env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
+  return createClient(SUPABASE_URL, env("SUPABASE_SERVICE_ROLE_KEY"), {
+    auth: { persistSession: false },
+    // Node 20 has no global WebSocket; supabase-js needs one even if unused.
+    realtime: { transport: WebSocket as unknown as typeof globalThis.WebSocket },
+  });
 }
 
 /** A synthetic account with a confirmed email (created on first use). */
@@ -35,6 +40,7 @@ export async function signInContext(context: BrowserContext, email: string, full
   await ensureUser(email, fullName);
   const jar: { name: string; value: string }[] = [];
   const sb = createServerClient(SUPABASE_URL, ANON, {
+    realtime: { transport: WebSocket as unknown as typeof globalThis.WebSocket },
     cookies: {
       getAll: () => jar,
       setAll: (cookies) => {
