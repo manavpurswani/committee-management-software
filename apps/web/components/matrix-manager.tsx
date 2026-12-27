@@ -69,7 +69,7 @@ function CommitteeCard({ committee }: { committee: CommitteeMatrix }) {
     <section className="rounded-lg border border-neutral-200 p-4 dark:border-neutral-800">
       <h2 className="mb-3 text-lg font-semibold">{committee.name}</h2>
 
-      <h3 className="mb-1 text-sm font-semibold uppercase text-neutral-500">{t("topics")}</h3>
+      <h3 className="mb-1 text-sm font-semibold text-neutral-700 dark:text-neutral-300">{t("topics")}</h3>
       <ol className="mb-2 list-decimal space-y-1 pl-5 text-sm">
         {committee.topics.map((tp) => (
           <li key={tp.id}>
@@ -95,7 +95,7 @@ function CommitteeCard({ committee }: { committee: CommitteeMatrix }) {
         </button>
       </form>
 
-      <h3 className="mb-1 text-sm font-semibold uppercase text-neutral-500">
+      <h3 className="mb-1 text-sm font-semibold text-neutral-700 dark:text-neutral-300">
         {t("countries", { total: committee.delegations.length, free })}
       </h3>
       <div className="mb-2 flex flex-wrap gap-1.5">

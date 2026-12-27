@@ -109,7 +109,7 @@ export function RosterManager({
       </label>
 
       <div>
-        <h2 className="mb-2 text-sm font-semibold uppercase text-neutral-500">
+        <h2 className="mb-2 text-sm font-semibold text-neutral-700 dark:text-neutral-300">
           {t("membersTitle")}
         </h2>
         {members.length === 0 ? (
@@ -129,7 +129,7 @@ export function RosterManager({
       </div>
 
       <div>
-        <h2 className="mb-2 text-sm font-semibold uppercase text-neutral-500">
+        <h2 className="mb-2 text-sm font-semibold text-neutral-700 dark:text-neutral-300">
           {t("invitesTitle")}
         </h2>
         {invites.length === 0 ? (
@@ -180,7 +180,7 @@ export function RosterManager({
       </div>
 
       <div>
-        <h2 className="mb-2 text-sm font-semibold uppercase text-neutral-500">
+        <h2 className="mb-2 text-sm font-semibold text-neutral-700 dark:text-neutral-300">
           {t("addInviteTitle")}
         </h2>
         <form onSubmit={handleAddInvite} className="flex flex-wrap items-end gap-2">
@@ -230,7 +230,7 @@ export function RosterManager({
       </div>
 
       <div>
-        <h2 className="mb-2 text-sm font-semibold uppercase text-neutral-500">
+        <h2 className="mb-2 text-sm font-semibold text-neutral-700 dark:text-neutral-300">
           {t("joinCodeTitle")}
         </h2>
         <div className="flex gap-2">

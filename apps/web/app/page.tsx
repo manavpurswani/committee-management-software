@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { Landing } from "@/components/landing/landing";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function Home() {
@@ -6,6 +7,6 @@ export default async function Home() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-
-  redirect(user ? "/admin" : "/sign-in");
+  if (user) redirect("/admin");
+  return <Landing />;
 }

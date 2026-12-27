@@ -4,7 +4,6 @@ import localFont from "next/font/local";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import { Footer } from "@/components/footer";
-import { SmoothScroll } from "@/components/smooth-scroll";
 import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
@@ -63,7 +62,6 @@ export default async function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} ${display.variable} antialiased flex min-h-screen flex-col`}
       >
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
-        <SmoothScroll />
         <NextIntlClientProvider locale={locale} messages={messages}>
           <div className="flex-1">{children}</div>
           <Footer />

@@ -102,7 +102,7 @@ export function ChairConsole({ data }: { data: FloorData }) {
               </div>
               <div className="order-3">
                 <Panel className="p-0">
-                  <div role="tablist" aria-label={t("chairTools")} className="flex gap-1 overflow-x-auto border-b border-neutral-200 px-2 pt-2 dark:border-neutral-800">
+                  <div role="tablist" aria-label={t("chairTools")} className="flex gap-0.5 overflow-x-auto border-b border-neutral-200 px-1.5 pt-2 dark:border-neutral-800">
                     {tabs.map((x) => (
                       <button
                         key={x.id}
@@ -112,7 +112,7 @@ export function ChairConsole({ data }: { data: FloorData }) {
                         aria-selected={tab === x.id}
                         aria-controls={`panel-${x.id}`}
                         onClick={() => setTab(x.id)}
-                        className={`-mb-px inline-flex min-h-10 shrink-0 items-center gap-1.5 border-b-2 px-2.5 text-sm font-medium ${
+                        className={`-mb-px inline-flex min-h-10 shrink-0 items-center gap-1.5 border-b-2 px-2 text-sm font-medium ${
                           tab === x.id ? "border-accent text-neutral-900 dark:text-neutral-100" : "border-transparent text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200"
                         }`}
                       >

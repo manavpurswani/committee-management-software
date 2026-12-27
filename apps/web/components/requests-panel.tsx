@@ -56,7 +56,7 @@ export function RequestsPanel({
 
   return (
     <div className="flex flex-col gap-3">
-      <h2 className="text-sm font-semibold uppercase text-neutral-500">
+      <h2 className="text-sm font-semibold text-neutral-700 dark:text-neutral-300">
         {isChair ? t("queueTitle", { count: pending.length }) : t("title")}
       </h2>
 
