@@ -12,6 +12,7 @@ import { RequestsPanel } from "@/components/requests-panel";
 import { SpeakingTimer } from "@/components/speaking-timer";
 import { SubmissionsPanel } from "@/components/submissions-panel";
 import { WrapUpPanel } from "@/components/wrap-up-panel";
+import { FirstTimeGuide } from "@/components/floor/first-time-guide";
 import { ClockOffsetContext, useServerOffset } from "@/lib/clock";
 import { castVote, joinList, withdrawSpeaker, type Result } from "@/lib/floor/actions";
 import { listTypeFor, type FloorData } from "@/lib/floor/types";
@@ -164,6 +165,7 @@ function FloorTab({ data }: { data: FloorData }) {
       <Panel>
         <p className="font-medium">{t("waitingTitle")}</p>
         <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">{t("waitingBody")}</p>
+        <FirstTimeGuide />
       </Panel>
     );
   }
@@ -319,15 +321,19 @@ function MoreTab({ data }: { data: FloorData }) {
       )}
       <CommitteeAnnouncements committeeId={data.committee.id} conferenceId={data.committee.conferenceId} announcements={data.announcements} isChair={false} />
       <DocumentsPanel committeeId={data.committee.id} documents={data.documents} driveConnected={data.driveConnected} isChair={false} />
-      <WrapUpPanel
-        committeeId={data.committee.id}
-        currentUserId={data.me.userId}
-        isChair={false}
-        awards={data.extras.awards}
-        candidates={data.extras.candidates}
-        awardsPublished={data.extras.awardsPublished}
-        feedbackGiven={data.extras.feedbackGiven}
-      />
+      <FirstTimeGuide collapsible />
+      {/* Feedback and awards only make sense once the committee has met. */}
+      {(data.extras.awardsPublished || (data.session && data.session.mode !== "not_started")) && (
+        <WrapUpPanel
+          committeeId={data.committee.id}
+          currentUserId={data.me.userId}
+          isChair={false}
+          awards={data.extras.awards}
+          candidates={data.extras.candidates}
+          awardsPublished={data.extras.awardsPublished}
+          feedbackGiven={data.extras.feedbackGiven}
+        />
+      )}
     </>
   );
 }

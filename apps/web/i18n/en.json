@@ -400,7 +400,7 @@
     "about_conference": "The conference",
     "rating": "Rating",
     "commentPlaceholder": "What worked, what to change (optional)",
-    "secretariatOnly": "Only the secretariat reads feedback.",
+    "secretariatOnly": "Only the secretariat reads feedback, and they don't see your name.",
     "send": "Send feedback",
     "thanks": "Thanks for your feedback.",
     "awardSaved": "Award saved.",
@@ -765,5 +765,18 @@
     "scheduleHelp": "Sessions, breaks and the closing ceremony, shown to everyone.",
     "scheduleDetail": "{count, plural, =0 {Nothing scheduled} one {# item} other {# items}}",
     "needCommittees": "Add committees first"
+  },
+  "guide": {
+    "title": "First time in a committee?",
+    "rollCallTitle": "Roll call.",
+    "rollCallBody": "When the chair calls your country, say “present”. “Present and voting” means you promise not to abstain on resolutions.",
+    "speakTitle": "Speeches.",
+    "speakBody": "Tap “Add me to the speakers list” on the Floor tab. This screen shows your place, and the chair calls you when it's your turn.",
+    "motionsTitle": "Motions.",
+    "motionsBody": "To ask for a caucus or a vote, open Motions, pick one and send it. Raise your placard too when the chair asks for motions.",
+    "voteTitle": "Voting.",
+    "voteBody": "When a vote opens, a vote card appears at the top. Tap your choice; you can't change it after.",
+    "notesTitle": "Notes.",
+    "notesBody": "Send a short note to another delegation from Notes. Your chairs can read every note, so keep them about the debate."
   }
 }

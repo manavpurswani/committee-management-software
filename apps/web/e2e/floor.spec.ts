@@ -25,6 +25,10 @@ test("a live committee session across chairs, phones and the room display", asyn
   await expect(chair.getByRole("heading", { name: "General Assembly" })).toBeVisible();
   await expect(phones[0].getByRole("heading", { name: `You are ${COUNTRIES[0]}` })).toBeVisible();
   await expect(phones[0].getByText("Waiting for the chair")).toBeVisible();
+  await expect(phones[0].getByText("First time in a committee?")).toBeVisible();
+  await phones[0].getByRole("button", { name: "More" }).click();
+  await expect(phones[0].getByText("How was it?")).toHaveCount(0);
+  await phones[0].getByRole("button", { name: "Floor" }).click();
   await expect(chair.getByText("Live", { exact: true })).toBeVisible({ timeout: 15_000 });
   await expect(chair.getByText(/Chair Okafor is online/)).toBeVisible({ timeout: 15_000 });
   await shot(chair, "floor-01-chair-empty");

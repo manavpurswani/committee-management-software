@@ -400,7 +400,7 @@
     "about_conference": "La conferencia",
     "rating": "Puntaje",
     "commentPlaceholder": "Qué funcionó, qué cambiarías (opcional)",
-    "secretariatOnly": "Solo la secretaría lee las opiniones.",
+    "secretariatOnly": "Solo la secretaría lee las evaluaciones, y no ve tu nombre.",
     "send": "Enviar opinión",
     "thanks": "Gracias por tu opinión.",
     "awardSaved": "Premio guardado.",
@@ -765,5 +765,18 @@
     "scheduleHelp": "Sesiones, recesos y la ceremonia de clausura, visibles para todos.",
     "scheduleDetail": "{count, plural, =0 {Nada en el horario} one {# actividad} other {# actividades}}",
     "needCommittees": "Primero agrega comités"
+  },
+  "guide": {
+    "title": "¿Primera vez en un comité?",
+    "rollCallTitle": "Pase de lista.",
+    "rollCallBody": "Cuando la presidencia diga tu país, responde “presente”. “Presente y votando” significa que te comprometes a no abstenerte en las resoluciones.",
+    "speakTitle": "Discursos.",
+    "speakBody": "Toca “Agrégame a la lista de oradores” en la pestaña Sala. Esta pantalla muestra tu lugar, y la presidencia te llama cuando sea tu turno.",
+    "motionsTitle": "Mociones.",
+    "motionsBody": "Para pedir un caucus o una votación, abre Mociones, elige una y envíala. Levanta también tu cartel cuando la presidencia pida mociones.",
+    "voteTitle": "Votación.",
+    "voteBody": "Cuando se abre una votación, aparece una tarjeta arriba. Toca tu opción; después no puedes cambiarla.",
+    "notesTitle": "Notas.",
+    "notesBody": "Envía una nota corta a otra delegación desde Notas. Tu presidencia puede leer todas las notas, así que mantenlas sobre el debate."
   }
 }
