@@ -619,6 +619,22 @@ export interface Database {
         Args: { p_entry: string };
         Returns: undefined;
       };
+      export_my_data: {
+        Args: Record<string, never>;
+        Returns: Record<string, unknown>;
+      };
+      delete_my_account: {
+        Args: Record<string, never>;
+        Returns: undefined;
+      };
+      delete_conference: {
+        Args: { p_conference: string; p_confirm: string };
+        Returns: undefined;
+      };
+      conference_feedback: {
+        Args: { p_conference: string };
+        Returns: { committee_id: string; about: FeedbackAbout; rating: number; comment: string | null; created_at: string }[];
+      };
       set_session_paused: {
         Args: { sess: string; pause: boolean };
         Returns: undefined;

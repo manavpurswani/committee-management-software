@@ -67,6 +67,12 @@ function SignInForm() {
         </p>
       </div>
 
+      {searchParams.get("deleted") === "1" && (
+        <p role="status" className="rounded border border-neutral-300 bg-neutral-100 px-3 py-2 text-sm text-neutral-800 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200">
+          {t("deleted")}
+        </p>
+      )}
+
       {callbackError && (
         <p className="rounded border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300">
           {["link_expired", "profile"].includes(callbackError) ? t(`error_${callbackError}`) : t("errorGeneric")}

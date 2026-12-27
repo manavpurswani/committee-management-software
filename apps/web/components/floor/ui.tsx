@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 /** Small shared pieces for the committee floor, so chair and delegate screens look like one product. */
 
-type Variant = "primary" | "secondary" | "ghost" | "danger" | "live";
+type Variant = "primary" | "secondary" | "ghost" | "danger" | "destructive" | "live";
 
 const VARIANT: Record<Variant, string> = {
   primary: "bg-accent text-accent-ink hover:bg-accent/90",
@@ -10,6 +10,7 @@ const VARIANT: Record<Variant, string> = {
     "border border-neutral-300 bg-white text-neutral-900 hover:bg-neutral-100 dark:border-neutral-700 dark:bg-white/5 dark:text-neutral-100 dark:hover:bg-white/10",
   ghost: "text-neutral-700 hover:bg-neutral-200/60 dark:text-neutral-300 dark:hover:bg-white/10",
   danger: "text-danger hover:bg-danger/10",
+  destructive: "bg-danger text-white hover:bg-danger/90 dark:text-neutral-950",
   live: "bg-live text-white hover:bg-live/90 dark:text-neutral-950",
 };
 

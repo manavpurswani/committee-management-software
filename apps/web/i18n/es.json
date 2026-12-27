@@ -24,7 +24,8 @@
     "errorGeneric": "Algo salió mal. Intenta de nuevo.",
     "error_link_expired": "Ese enlace ya venció o ya se usó. Envíate uno nuevo.",
     "error_profile": "No pudimos terminar de iniciar tu sesión. Prueba de nuevo en un momento.",
-    "agree": "Al iniciar sesión aceptas los <terms>Términos de uso</terms> y la <privacy>Política de privacidad</privacy>."
+    "agree": "Al iniciar sesión aceptas los <terms>Términos de uso</terms> y la <privacy>Política de privacidad</privacy>.",
+    "deleted": "Tu cuenta fue eliminada."
   },
   "orgSignup": {
     "title": "Configura tu organización",
@@ -74,7 +75,13 @@
     "unarchiveConfirm": "¿Desarchivar esta conferencia? Esto la vuelve editable de nuevo.",
     "tabMatrix": "Temas y países",
     "tabRegistrations": "Inscripción y reglas",
-    "tabAwards": "Premios y opiniones"
+    "tabAwards": "Premios y opiniones",
+    "deleteTitle": "Eliminar esta conferencia",
+    "deleteBody": "Elimina para siempre la conferencia y todo lo que contiene: comités, inscripciones, listas de participantes, listas de oradores, mociones, votos, notas, documentos, premios y evaluaciones. Si solo quieres evitar cambios, archívala.",
+    "deleteConfirmLabel": "Escribe el nombre de la conferencia para confirmar: {name}",
+    "delete": "Eliminar conferencia",
+    "deleting": "Eliminando…",
+    "deleteError": "No se pudo eliminar la conferencia. Revisa el nombre e inténtalo de nuevo."
   },
   "rooms": {
     "nameLabel": "Nombre de la sala",
@@ -654,9 +661,31 @@
     "label": "Sitio",
     "privacy": "Privacidad",
     "terms": "Términos",
-    "source": "Código fuente"
+    "source": "Código fuente",
+    "account": "Tu cuenta"
   },
   "legal": {
     "englishOnly": "Por ahora este borrador solo está en inglés. La versión en español se publicará después de la revisión legal."
+  },
+  "account": {
+    "title": "Tu cuenta",
+    "signedInAs": "Iniciaste sesión como {name} ({email}).",
+    "downloadTitle": "Descarga tus datos",
+    "downloadBody": "Un archivo con todo lo que Dais guarda sobre ti: tu cuenta, comités y delegaciones, inscripciones, discursos, mociones, votos, asistencia, notas, documentos, premios y las evaluaciones que diste.",
+    "download": "Descargar mis datos",
+    "downloading": "Preparando archivo…",
+    "signOutTitle": "Cerrar sesión",
+    "signOutBody": "Cierra la sesión en este dispositivo. En una computadora compartida, cierra siempre la sesión al terminar.",
+    "signOut": "Cerrar sesión",
+    "deleteTitle": "Eliminar tu cuenta",
+    "deleteBody": "Esto no se puede deshacer.",
+    "deleteGone": "Se elimina: tu acceso, tu nombre y correo, tus notas, los documentos que enviaste, las evaluaciones que diste y tus inscripciones.",
+    "deleteKept": "Se conserva solo con el nombre de tu delegación, para que el registro del comité siga cuadrando: discursos, mociones, votos y asistencia.",
+    "deleteConfirmLabel": "Escribe {word} para confirmar",
+    "delete": "Eliminar mi cuenta",
+    "deleting": "Eliminando…",
+    "errorSoleAdmin": "Nadie más administra una de tus organizaciones. Agrega a otra persona como administradora, o elimina sus conferencias, antes de eliminar tu cuenta.",
+    "errorGeneric": "Algo salió mal. Inténtalo de nuevo.",
+    "policy": "Cómo trata Dais tus datos: <link>Política de privacidad</link>."
   }
 }

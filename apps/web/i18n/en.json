@@ -24,7 +24,8 @@
     "errorGeneric": "Something went wrong. Please try again.",
     "error_link_expired": "That sign-in link has expired or was already used. Send yourself a new one.",
     "error_profile": "We couldn't finish signing you in. Try again in a moment.",
-    "agree": "By signing in you agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>."
+    "agree": "By signing in you agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>.",
+    "deleted": "Your account has been deleted."
   },
   "orgSignup": {
     "title": "Set up your organization",
@@ -74,7 +75,13 @@
     "unarchiveConfirm": "Unarchive this conference? This makes it editable again.",
     "tabMatrix": "Topics & countries",
     "tabRegistrations": "Registration & rules",
-    "tabAwards": "Awards & feedback"
+    "tabAwards": "Awards & feedback",
+    "deleteTitle": "Delete this conference",
+    "deleteBody": "Deletes the conference and everything in it for good: committees, registrations, rosters, speakers lists, motions, votes, notes, papers, awards and feedback. Archive it instead if you only want to stop changes.",
+    "deleteConfirmLabel": "Type the conference name to confirm: {name}",
+    "delete": "Delete conference",
+    "deleting": "Deleting…",
+    "deleteError": "Couldn't delete the conference. Check the name and try again."
   },
   "rooms": {
     "nameLabel": "Room name",
@@ -654,9 +661,31 @@
     "label": "Site",
     "privacy": "Privacy",
     "terms": "Terms",
-    "source": "Source code"
+    "source": "Source code",
+    "account": "Your account"
   },
   "legal": {
     "englishOnly": "This draft is only in English for now."
+  },
+  "account": {
+    "title": "Your account",
+    "signedInAs": "Signed in as {name} ({email}).",
+    "downloadTitle": "Download your data",
+    "downloadBody": "A file with everything Dais holds about you: your account, committees and seats, registrations, speeches, motions, votes, attendance, notes, papers, awards and the feedback you gave.",
+    "download": "Download my data",
+    "downloading": "Preparing file…",
+    "signOutTitle": "Sign out",
+    "signOutBody": "Sign out on this device. On a shared computer, always sign out when you finish.",
+    "signOut": "Sign out",
+    "deleteTitle": "Delete your account",
+    "deleteBody": "This can't be undone.",
+    "deleteGone": "Deleted: your sign-in, your name and email, your notes, papers you submitted, the feedback you gave and your registrations.",
+    "deleteKept": "Kept under your delegation's name only, so the committee record still adds up: speeches, motions, votes and attendance.",
+    "deleteConfirmLabel": "Type {word} to confirm",
+    "delete": "Delete my account",
+    "deleting": "Deleting…",
+    "errorSoleAdmin": "Nobody else runs one of your organizations. Add another admin, or delete its conferences, before you delete your account.",
+    "errorGeneric": "Something went wrong. Try again.",
+    "policy": "How Dais handles your data: <link>Privacy Policy</link>."
   }
 }

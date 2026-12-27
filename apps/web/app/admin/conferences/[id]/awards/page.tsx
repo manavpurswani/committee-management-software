@@ -10,7 +10,8 @@ export default async function AwardsPage({ params }: { params: Promise<{ id: str
   const ids = (committees ?? []).map((c) => c.id);
   const [{ data: awards }, { data: feedback }] = await Promise.all([
     ids.length ? supabase.from("awards").select("*").in("committee_id", ids).order("created_at") : Promise.resolve({ data: [] }),
-    ids.length ? supabase.from("feedback").select("committee_id, about, rating, comment, created_at").in("committee_id", ids).order("created_at", { ascending: false }) : Promise.resolve({ data: [] }),
+    // Through a function that leaves out who wrote each answer.
+    supabase.rpc("conference_feedback", { p_conference: id }),
   ]);
   const userIds = Array.from(new Set((awards ?? []).map((a) => a.user_id).filter((u): u is string => Boolean(u))));
   const { data: users } = userIds.length ? await supabase.from("users").select("id, display_name").in("id", userIds) : { data: [] as { id: string; display_name: string }[] };

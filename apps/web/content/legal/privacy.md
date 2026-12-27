@@ -57,12 +57,12 @@ We do not sell your personal information, use it for advertising, or use it to t
 - **The room display**, a screen the chairs can put up in the room, shows the committee name, who is speaking, the speakers list and the current vote. Anyone with its link can see it.
 - **Your chairs** see your requests, notes sent within the committee (they can hold a note back), and papers you submit.
 - **The other delegate** you send a note to sees it.
-- **The conference organizers** see registrations, rosters and feedback for their conference. The feedback screen does not show who wrote each comment, but the database records the author so each person can answer only once.
+- **The conference organizers** see registrations, rosters and feedback for their conference. They see feedback without names. The database records the author only so each person can answer once, and the secretariat cannot read that record.
 - **Awards** are shown to the committee.
 
 ## Retention
 
-We keep conference information until the conference organizers delete it or ask us to. Finished conferences can be archived, which makes them read-only. [TODO: decide a default deletion period after a conference ends, for example 12 months, and say it here.] Server logs kept by our database provider are deleted on its own schedule [TODO: confirm the log retention period on the hosting plan used].
+We keep conference information until the conference organizers delete it. Organizers can delete a conference and everything in it at any time. Finished conferences can be archived, which makes them read-only. [TODO: decide a default deletion period after a conference ends, for example 12 months, and say it here.] Server logs kept by our database provider are deleted on its own schedule [TODO: confirm the log retention period on the hosting plan used].
 
 ## How we share your personal information
 
@@ -76,7 +76,7 @@ We keep conference information until the conference organizers delete it or ask 
 ## Your choices
 
 - **See and update your information**: sign in to see your committees and what you have submitted. Your organizers can correct your name, committee or delegation.
-- **Delete your account or download your data**: [TODO: until the in-app option ships, email the contact address below]. Deleting your account removes your sign-in, notes and feedback, and removes your name from what stays in the conference record (for example, a vote your delegation cast stays counted under the delegation name).
+- **Download your data or delete your account**: sign in and open [Your account](/account). The download is a file with everything Dais holds about you. Deleting your account removes your sign-in, name and email, notes, papers you submitted, feedback you gave and your registrations. Speeches, motions, votes and attendance stay in the committee record under your delegation's name only (for example, a vote your delegation cast still counts). If nobody else runs an organization you run, add another admin or delete its conferences first.
 - **Declining to provide information**: Dais needs an email address to sign you in. Everything else is optional or set by your organizers.
 
 ## Other sites and services

@@ -16,6 +16,9 @@ export function Footer() {
         Dais
       </Link>
       <nav aria-label={t("label")} className="flex flex-wrap items-center gap-4">
+        <Link href="/account" className="hover:underline">
+          {t("account")}
+        </Link>
         <Link href="/privacy" className="hover:underline">
           {t("privacy")}
         </Link>
