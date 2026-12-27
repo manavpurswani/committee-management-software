@@ -205,8 +205,8 @@
     "type_unmoderated_caucus": "Caucus no moderado",
     "type_introduce_draft_resolution": "Presentar proyecto de resolución",
     "type_introduce_amendment": "Presentar enmienda",
-    "type_vote_on_resolution": "Mover a votación de la resolución",
-    "type_vote_on_amendment": "Mover a votación de la enmienda",
+    "type_vote_on_resolution": "Pasar a votación de la resolución",
+    "type_vote_on_amendment": "Pasar a votación de la enmienda",
     "type_other": "Otro",
     "status_pending": "pendiente",
     "status_approved": "aprobada",
@@ -257,10 +257,10 @@
     "deny": "Denegar"
   },
   "documents": {
-    "title": "Documentos",
+    "title": "Archivos de la mesa",
     "connectDrive": "Conectar Google Drive",
     "driveConnected": "Google Drive conectado",
-    "empty": "Todavía no se subió ningún documento.",
+    "empty": "Todavía no hay archivos.",
     "titleLabel": "Título",
     "typeLabel": "Tipo",
     "fileLabel": "Archivo",
@@ -574,7 +574,7 @@
     "pause": "Pausar",
     "paused": "En pausa",
     "pendingMotions": "Mociones en la sala",
-    "pointsIntro": "Usa una cuestión cuando algo te afecta o tienes una duda sobre el reglamento.",
+    "pointsIntro": "Usa un punto cuando algo te afecta o tienes una duda sobre el reglamento.",
     "presence_absent": "Ausente",
     "presence_present": "Presente",
     "presence_voting": "Presente y votando",
@@ -692,7 +692,8 @@
     "deleting": "Eliminando…",
     "errorSoleAdmin": "Nadie más administra una de tus organizaciones. Agrega a otra persona como administradora, o elimina sus conferencias, antes de eliminar tu cuenta.",
     "errorGeneric": "Algo salió mal. Inténtalo de nuevo.",
-    "policy": "Cómo trata Dais tus datos: <link>Política de privacidad</link>."
+    "policy": "Cómo trata Dais tus datos: <link>Política de privacidad</link>.",
+    "confirmWord": "ELIMINAR"
   },
   "rules": {
     "intro": "Todos los comités de esta conferencia siguen estas reglas. Las presidencias las ven en la sala, y los votos y el quórum se cuentan con ellas.",
@@ -769,14 +770,14 @@
   "guide": {
     "title": "¿Primera vez en un comité?",
     "rollCallTitle": "Pase de lista.",
-    "rollCallBody": "Cuando la presidencia diga tu país, responde “presente”. “Presente y votando” significa que te comprometes a no abstenerte en las resoluciones.",
+    "rollCallBody": "Cuando la mesa diga tu país, responde “presente”. “Presente y votando” significa que te comprometes a no abstenerte en las resoluciones.",
     "speakTitle": "Discursos.",
-    "speakBody": "Toca “Agrégame a la lista de oradores” en la pestaña Sala. Esta pantalla muestra tu lugar, y la presidencia te llama cuando sea tu turno.",
+    "speakBody": "Toca “Agrégame a la lista de oradores” en la pestaña Sala. Esta pantalla muestra tu lugar, y la mesa te llama cuando sea tu turno.",
     "motionsTitle": "Mociones.",
-    "motionsBody": "Para pedir un caucus o una votación, abre Mociones, elige una y envíala. Levanta también tu cartel cuando la presidencia pida mociones.",
+    "motionsBody": "Para pedir un caucus o una votación, abre Mociones, elige una y envíala. Levanta también tu cartel cuando la mesa pida mociones.",
     "voteTitle": "Votación.",
     "voteBody": "Cuando se abre una votación, aparece una tarjeta arriba. Toca tu opción; después no puedes cambiarla.",
     "notesTitle": "Notas.",
-    "notesBody": "Envía una nota corta a otra delegación desde Notas. Tu presidencia puede leer todas las notas, así que mantenlas sobre el debate."
+    "notesBody": "Envía una nota corta a otra delegación desde Notas. La mesa puede leer todas las notas, así que mantenlas sobre el debate."
   }
 }

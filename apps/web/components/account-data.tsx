@@ -7,12 +7,11 @@ import { useState } from "react";
 import { Button, Panel, inputClass } from "@/components/floor/ui";
 import { createClient } from "@/lib/supabase/client";
 
-const CONFIRM_WORD = "DELETE";
-
 /** Download everything Dais holds about you, sign out, or delete your account. */
 export function AccountData() {
   const t = useTranslations("account");
   const router = useRouter();
+  const CONFIRM_WORD = t("confirmWord");
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState(false);
   const [confirm, setConfirm] = useState("");

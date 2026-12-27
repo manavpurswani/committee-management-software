@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
-import { admin, newSignedInPage, shot } from "./helpers";
+import { BASE_URL, admin, newSignedInPage, shot } from "./helpers";
 import { seedConference } from "./seed";
 
 // Your data: a delegate downloads everything Dais holds about them, then
@@ -54,4 +54,17 @@ test("download data, delete account, delete conference", async ({ browser }) => 
   await expect(sg.page).toHaveURL(/\/admin$/);
   const { count: left } = await sb.from("committees").select("id", { count: "exact", head: true }).eq("id", s.committeeId);
   expect(left).toBe(0);
+});
+
+// A Spanish-speaking delegate never meets an English word in the flow.
+test("Spanish account page and delegate guide", async ({ browser }) => {
+  const s = await seedConference(1, "not_started");
+  const d = await newSignedInPage(browser, s.emails.delegates[0], "Delegada Uno", { viewport: { width: 390, height: 844 } });
+  await d.context.addCookies([{ name: "NEXT_LOCALE", value: "es", url: BASE_URL }]);
+  await d.page.goto("/account");
+  await expect(d.page.getByLabel("Escribe ELIMINAR para confirmar")).toBeVisible();
+  await d.page.goto(`/committee/${s.committeeId}`);
+  await expect(d.page.getByText("¿Primera vez en un comité?")).toBeVisible();
+  await d.page.getByRole("button", { name: "Mociones", exact: true }).click();
+  await expect(d.page.getByText("Pasar a votación de la resolución")).toBeVisible();
 });

@@ -257,10 +257,10 @@
     "deny": "Deny"
   },
   "documents": {
-    "title": "Documents",
+    "title": "Files from the chair",
     "connectDrive": "Connect Google Drive",
     "driveConnected": "Google Drive connected",
-    "empty": "No documents uploaded yet.",
+    "empty": "No files yet.",
     "titleLabel": "Title",
     "typeLabel": "Type",
     "fileLabel": "File",
@@ -692,7 +692,8 @@
     "deleting": "Deleting…",
     "errorSoleAdmin": "Nobody else runs one of your organizations. Add another admin, or delete its conferences, before you delete your account.",
     "errorGeneric": "Something went wrong. Try again.",
-    "policy": "How Dais handles your data: <link>Privacy Policy</link>."
+    "policy": "How Dais handles your data: <link>Privacy Policy</link>.",
+    "confirmWord": "DELETE"
   },
   "rules": {
     "intro": "Every committee in this conference follows these rules. Chairs see them on the floor, and votes and quorum are counted with them.",
