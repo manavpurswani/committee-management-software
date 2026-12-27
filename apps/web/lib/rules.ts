@@ -27,6 +27,8 @@ export interface Rules {
   motionOrder: MotionType[];
   /** What a majority is a share of: delegations voting yes or no, or every delegation present. */
   majorityBase: "voting" | "present";
+  /** The preset the secretariat started from, if any. */
+  preset: string | null;
 }
 
 const clamp = (v: unknown, fallback: number) => (typeof v === "number" && v > 0 && v <= 1 ? v : fallback);
@@ -40,6 +42,7 @@ export function normalizeRules(raw: ConferenceRules | null | undefined): Rules {
     // Anything the conference didn't rank keeps the default order, after its own list.
     motionOrder: [...order, ...DEFAULT_MOTION_ORDER.filter((m) => !order.includes(m))],
     majorityBase: raw?.majority_base === "present" ? "present" : "voting",
+    preset: typeof raw?.preset === "string" ? raw.preset : null,
   };
 }
 

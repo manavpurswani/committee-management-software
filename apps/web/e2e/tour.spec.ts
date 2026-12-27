@@ -9,7 +9,7 @@ test("tour of every role's screens", async ({ browser }) => {
   const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 };
 
   const sg = await newSignedInPage(browser, s.emails.sg, "Sam Secretary", desktop);
-  for (const tab of ["", "/dashboard", "/rooms", "/committees", "/matrix", "/registrations", "/schedule", "/roster", "/announcements", "/awards"]) {
+  for (const tab of ["", "/dashboard", "/rooms", "/committees", "/matrix", "/rules", "/registrations", "/schedule", "/roster", "/announcements", "/awards"]) {
     await sg.page.goto(`/admin/conferences/${s.conferenceId}${tab}`);
     await sg.page.waitForLoadState("networkidle");
     await shot(sg.page, `sg${tab.replace("/", "-") || "-overview"}`);

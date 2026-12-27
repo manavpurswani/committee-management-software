@@ -1,14 +1,13 @@
 import { headers } from "next/headers";
 import { RegistrationsManager } from "@/components/registrations-manager";
 import { requireConferenceAccess } from "@/lib/auth/current-org";
-import { normalizeRules } from "@/lib/rules";
 
 export default async function RegistrationsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { supabase, conference } = await requireConferenceAccess(id);
 
   const [{ data: conf }, { data: registrations }, { data: committees }] = await Promise.all([
-    supabase.from("conferences").select("rules, registration_open, registration_note, awards_published").eq("id", id).single(),
+    supabase.from("conferences").select("registration_open, registration_note, awards_published").eq("id", id).single(),
     supabase.from("registrations").select("*").eq("conference_id", id).order("created_at"),
     supabase.from("committees").select("id, name").eq("conference_id", id).order("created_at"),
   ]);
@@ -34,7 +33,6 @@ export default async function RegistrationsPage({ params }: { params: Promise<{ 
         registrationOpen: conf?.registration_open ?? false,
         registrationNote: conf?.registration_note ?? "",
         awardsPublished: conf?.awards_published ?? false,
-        rules: normalizeRules(conf?.rules),
       }}
       registrations={registrations ?? []}
       committees={(committees ?? []).map((c) => ({

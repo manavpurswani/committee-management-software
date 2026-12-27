@@ -55,7 +55,7 @@ export interface ConferenceRules {
   simple_majority?: number;
   substantive_majority?: number;
   motion_order?: MotionType[];
-  /** "voting": share of those voting yes or no (UNA-USA, NMUN). "present": share of delegations present. */
+  /** "voting": share of those voting yes or no (THIMUN, WorldMUN, NMUN). "present": share of delegations present (UNA-USA). */
   majority_base?: "voting" | "present";
   /** Name of the preset the secretariat started from, for display only. */
   preset?: string;

@@ -9,15 +9,17 @@ export function ConferenceNav({ conferenceId }: { conferenceId: string }) {
   const pathname = usePathname();
   const base = `/admin/conferences/${conferenceId}`;
 
+  // In the order a secretariat sets a conference up, then what they use on the day.
   const tabs = [
-    { href: base, label: t("tabOverview") },
-    { href: `${base}/dashboard`, label: t("tabDashboard") },
-    { href: `${base}/rooms`, label: t("tabRooms") },
+    { href: base, label: t("tabSetup") },
     { href: `${base}/committees`, label: t("tabCommittees") },
     { href: `${base}/matrix`, label: t("tabMatrix") },
-    { href: `${base}/registrations`, label: t("tabRegistrations") },
-    { href: `${base}/schedule`, label: t("tabSchedule") },
+    { href: `${base}/rules`, label: t("tabRules") },
     { href: `${base}/roster`, label: t("tabRoster") },
+    { href: `${base}/registrations`, label: t("tabRegistrationOnly") },
+    { href: `${base}/rooms`, label: t("tabRooms") },
+    { href: `${base}/schedule`, label: t("tabSchedule") },
+    { href: `${base}/dashboard`, label: t("tabDashboard") },
     { href: `${base}/announcements`, label: t("tabAnnouncements") },
     { href: `${base}/awards`, label: t("tabAwards") },
   ];

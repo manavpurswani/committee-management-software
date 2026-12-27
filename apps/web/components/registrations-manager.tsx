@@ -3,9 +3,8 @@
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { DEFAULT_MOTION_ORDER, type Rules } from "@/lib/rules";
 import { createClient } from "@/lib/supabase/client";
-import type { Database, MotionType } from "@/lib/supabase/database.types";
+import type { Database } from "@/lib/supabase/database.types";
 
 type Registration = Database["public"]["Tables"]["registrations"]["Row"];
 
@@ -13,12 +12,11 @@ interface Settings {
   registrationOpen: boolean;
   registrationNote: string;
   awardsPublished: boolean;
-  rules: Rules;
 }
 
 /**
  * Registration (open/close, the public link, assigning sign-ups to a
- * committee and country) and the conference's rules of procedure.
+ * committee and country) and publishing awards.
  * Assigning creates a roster invite for the delegate's email: they join the
  * committee the first time they sign in with it.
  */
@@ -38,13 +36,8 @@ export function RegistrationsManager({
   committees: { id: string; name: string; freeDelegations: string[] }[];
 }) {
   const t = useTranslations("registrations");
-  const tm = useTranslations("motions");
   const router = useRouter();
   const [note, setNote] = useState(settings.registrationNote);
-  const [quorum, setQuorum] = useState(Math.round(settings.rules.quorum * 100));
-  const [simple, setSimple] = useState(Math.round(settings.rules.simpleMajority * 100));
-  const [substantive, setSubstantive] = useState(Math.round(settings.rules.substantiveMajority * 1000) / 10);
-  const [order, setOrder] = useState<MotionType[]>(settings.rules.motionOrder);
   const [choice, setChoice] = useState<Record<string, { committee: string; delegation: string }>>({});
   const [msg, setMsg] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -55,14 +48,6 @@ export function RegistrationsManager({
     const { error } = await createClient().from("conferences").update(patch).eq("id", conferenceId);
     setMsg(error ? t("failed") : ok);
     router.refresh();
-  }
-
-  function move(i: number, d: -1 | 1) {
-    const next = [...order];
-    const j = i + d;
-    if (j < 0 || j >= next.length) return;
-    [next[i], next[j]] = [next[j], next[i]];
-    setOrder(next);
   }
 
   async function assign(r: Registration) {
@@ -172,56 +157,6 @@ export function RegistrationsManager({
             </ul>
           </details>
         )}
-      </section>
-
-      <section className="rounded-lg border border-neutral-200 p-4 dark:border-neutral-800">
-        <h2 className="mb-2 text-lg font-semibold">{t("rulesTitle")}</h2>
-        <div className="grid gap-3 sm:grid-cols-3">
-          {[
-            [t("quorum"), quorum, setQuorum],
-            [t("simpleMajority"), simple, setSimple],
-            [t("substantiveMajority"), substantive, setSubstantive],
-          ].map(([label, value, set]) => (
-            <label key={label as string} className="text-sm">
-              <span className="mb-1 block font-medium">{label as string}</span>
-              <span className="flex items-center gap-1">
-                <input type="number" min={1} max={100} step={0.1} value={value as number} onChange={(e) => (set as (n: number) => void)(Number(e.target.value))} className={`${input} w-24 tabular-nums`} />%
-              </span>
-            </label>
-          ))}
-        </div>
-        <p className="mb-1 mt-4 text-sm font-medium">{t("motionOrder")}</p>
-        <ol className="space-y-1 text-sm">
-          {order.map((m, i) => (
-            <li key={m} className="flex items-center gap-2">
-              <span className="w-6 text-right tabular-nums text-neutral-500">{i + 1}</span>
-              <span className="flex-1">{tm(`type_${m}`)}</span>
-              <button type="button" aria-label={t("moveUp")} onClick={() => move(i, -1)} disabled={i === 0} className="px-1 disabled:opacity-30">
-                ↑
-              </button>
-              <button type="button" aria-label={t("moveDown")} onClick={() => move(i, 1)} disabled={i === order.length - 1} className="px-1 disabled:opacity-30">
-                ↓
-              </button>
-            </li>
-          ))}
-        </ol>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <button
-            type="button"
-            className="rounded bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white dark:bg-white dark:text-neutral-900"
-            onClick={() =>
-              saveConference(
-                { rules: { quorum: quorum / 100, simple_majority: simple / 100, substantive_majority: substantive / 100, motion_order: order } },
-                t("rulesSaved"),
-              )
-            }
-          >
-            {t("saveRules")}
-          </button>
-          <button type="button" className={input} onClick={() => setOrder(DEFAULT_MOTION_ORDER)}>
-            {t("resetOrder")}
-          </button>
-        </div>
       </section>
 
       <section className="rounded-lg border border-neutral-200 p-4 dark:border-neutral-800">
