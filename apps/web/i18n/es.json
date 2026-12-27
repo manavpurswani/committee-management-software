@@ -23,7 +23,8 @@
     "checkYourEmailBody": "Te enviamos un enlace de acceso a {email}. Ábrelo en este dispositivo para continuar.",
     "errorGeneric": "Algo salió mal. Intenta de nuevo.",
     "error_link_expired": "Ese enlace ya venció o ya se usó. Envíate uno nuevo.",
-    "error_profile": "No pudimos terminar de iniciar tu sesión. Prueba de nuevo en un momento."
+    "error_profile": "No pudimos terminar de iniciar tu sesión. Prueba de nuevo en un momento.",
+    "agree": "Al iniciar sesión aceptas los <terms>Términos de uso</terms> y la <privacy>Política de privacidad</privacy>."
   },
   "orgSignup": {
     "title": "Configura tu organización",
@@ -479,7 +480,8 @@
     "error_duplicate": "Este correo ya está inscripto.",
     "error_failed": "Algo salió mal. Prueba de nuevo.",
     "error_busy": "Mucha gente se está inscribiendo ahora. Prueba de nuevo en un minuto.",
-    "metaTitle": "Inscripción"
+    "metaTitle": "Inscripción",
+    "agree": "Al inscribirte aceptas los <terms>Términos de uso</terms> y la <privacy>Política de privacidad</privacy>. Si tienes menos de 18 años, pídele a tu madre, padre o tutor que los lea contigo."
   },
   "floor": {
     "add": "Agregar",
@@ -647,5 +649,14 @@
     "help_vote_on_amendment": "Votar una enmienda propuesta.",
     "help_other": "Cualquier otra cosa. Explícala en voz alta cuando la mesa te dé la palabra.",
     "goVote": "Ir a votar"
+  },
+  "footer": {
+    "label": "Sitio",
+    "privacy": "Privacidad",
+    "terms": "Términos",
+    "source": "Código fuente"
+  },
+  "legal": {
+    "englishOnly": "Por ahora este borrador solo está en inglés. La versión en español se publicará después de la revisión legal."
   }
 }

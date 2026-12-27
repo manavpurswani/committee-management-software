@@ -33,7 +33,7 @@ export function DisplayView({ data, serverNow }: { data: CommitteeDisplay; serve
     <ClockOffsetContext.Provider value={offset}>
       <main className="flex min-h-screen flex-col bg-neutral-950 px-[5vw] py-[5vh] text-neutral-50">
         <header className="flex items-baseline justify-between gap-8 border-b border-neutral-800 pb-[2vh]">
-          <h1 className="text-[clamp(1.5rem,3vw,3rem)] font-semibold tracking-tight">{data.name}</h1>
+          <h1 className="font-display text-[clamp(1.5rem,3vw,3rem)] font-semibold">{data.name}</h1>
           {mode && mode !== "not_started" && (
             <p className="text-right text-[clamp(1rem,1.8vw,1.75rem)] text-neutral-300">
               {t(MODE_LABEL_KEYS[mode])}
@@ -57,7 +57,7 @@ export function DisplayView({ data, serverNow }: { data: CommitteeDisplay; serve
                   <p className="text-[clamp(1rem,1.6vw,1.5rem)] text-neutral-400">{t("nowSpeaking")}</p>
                   {data.speaking ? (
                     <>
-                      <p className="text-[clamp(3rem,8vw,8rem)] font-semibold leading-none tracking-tight">{data.speaking}</p>
+                      <p className="font-display text-[clamp(3rem,8vw,8rem)] font-semibold leading-none">{data.speaking}</p>
                       {data.speaking_called_at && (
                         <SpeakingTimer
                           calledAt={data.speaking_called_at}

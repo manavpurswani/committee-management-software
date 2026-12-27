@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -109,6 +110,13 @@ function SignInForm() {
       >
         {t("continueWithGoogle")}
       </button>
+
+      <p className="text-center text-xs text-neutral-600 dark:text-neutral-400">
+        {t.rich("agree", {
+          terms: (chunks) => <Link href="/terms" className="underline underline-offset-2">{chunks}</Link>,
+          privacy: (chunks) => <Link href="/privacy" className="underline underline-offset-2">{chunks}</Link>,
+        })}
+      </p>
     </div>
   );
 }

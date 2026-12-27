@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { register, type RegisterState } from "@/app/register/[id]/actions";
@@ -62,7 +63,13 @@ export function RegisterForm({ conferenceId, committees }: { conferenceId: strin
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
       {state.error && <p className="text-sm text-red-600" role="alert">{t(`error_${state.error}`)}</p>}
       <Submit />
-      <p className="text-xs text-neutral-500">{t("privacy")}</p>
+      <p className="text-xs text-neutral-600 dark:text-neutral-400">
+        {t("privacy")}{" "}
+        {t.rich("agree", {
+          terms: (chunks) => <Link href="/terms" className="underline underline-offset-2">{chunks}</Link>,
+          privacy: (chunks) => <Link href="/privacy" className="underline underline-offset-2">{chunks}</Link>,
+        })}
+      </p>
     </form>
   );
 }

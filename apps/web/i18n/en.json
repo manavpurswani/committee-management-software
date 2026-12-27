@@ -23,7 +23,8 @@
     "checkYourEmailBody": "We sent a sign-in link to {email}. Open it on this device to continue.",
     "errorGeneric": "Something went wrong. Please try again.",
     "error_link_expired": "That sign-in link has expired or was already used. Send yourself a new one.",
-    "error_profile": "We couldn't finish signing you in. Try again in a moment."
+    "error_profile": "We couldn't finish signing you in. Try again in a moment.",
+    "agree": "By signing in you agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>."
   },
   "orgSignup": {
     "title": "Set up your organization",
@@ -479,7 +480,8 @@
     "error_duplicate": "This email is already registered.",
     "error_failed": "Something went wrong. Try again.",
     "error_busy": "Lots of people are registering right now. Try again in a minute.",
-    "metaTitle": "Register"
+    "metaTitle": "Register",
+    "agree": "By registering you agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>. If you are under 18, ask a parent or guardian to read them with you."
   },
   "floor": {
     "add": "Add",
@@ -647,5 +649,14 @@
     "help_vote_on_amendment": "Vote on a proposed amendment.",
     "help_other": "Anything else. Explain it out loud when the chair calls on you.",
     "goVote": "Go to the vote"
+  },
+  "footer": {
+    "label": "Site",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "source": "Source code"
+  },
+  "legal": {
+    "englishOnly": "This draft is only in English for now."
   }
 }
