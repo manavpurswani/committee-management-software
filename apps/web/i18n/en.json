@@ -421,7 +421,10 @@
     "remove": "Remove",
     "added": "Added {count}.",
     "nothingNew": "Those are all already listed.",
-    "failed": "That didn't work."
+    "failed": "That didn't work.",
+    "fillWith": "Fill in:",
+    "fillUn": "All 193 UN member states",
+    "fillP5": "Security Council permanent five"
   },
   "registrations": {
     "registrationTitle": "Delegate registration",

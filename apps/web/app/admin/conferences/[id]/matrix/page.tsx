@@ -5,7 +5,7 @@ export default async function MatrixPage({ params }: { params: Promise<{ id: str
   const { id } = await params;
   const { supabase } = await requireConferenceAccess(id);
 
-  const { data: committees } = await supabase.from("committees").select("id, name").eq("conference_id", id).order("created_at");
+  const { data: committees } = await supabase.from("committees").select("id, name, interface_language").eq("conference_id", id).order("created_at");
   const ids = (committees ?? []).map((c) => c.id);
   const [{ data: topics }, { data: delegations }, { data: members }, { data: invites }] = await Promise.all([
     ids.length ? supabase.from("committee_topics").select("*").in("committee_id", ids).order("position") : Promise.resolve({ data: [] }),
@@ -26,6 +26,7 @@ export default async function MatrixPage({ params }: { params: Promise<{ id: str
       committees={(committees ?? []).map((c) => ({
         id: c.id,
         name: c.name,
+        language: c.interface_language,
         topics: (topics ?? []).filter((t) => t.committee_id === c.id),
         delegations: (delegations ?? [])
           .filter((d) => d.committee_id === c.id)

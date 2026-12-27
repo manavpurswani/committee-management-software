@@ -33,6 +33,14 @@ test("setup checklist and rules presets", async ({ browser }) => {
   await page.getByLabel("Substantive majority", { exact: true }).fill("66.7");
   await expect(page.getByText(/Custom rules/)).toBeVisible();
 
+  // One click fills the country list with every UN member state; the 16 already there are skipped.
+  await page.goto(`/admin/conferences/${s.conferenceId}/matrix`);
+  await page.getByRole("button", { name: "All 193 UN member states" }).click();
+  await page.getByRole("button", { name: "Add countries" }).click();
+  await expect(page.getByRole("status")).toContainText("177");
+  const { count } = await sb.from("delegations").select("id", { count: "exact", head: true }).eq("committee_id", s.committeeId);
+  expect(count).toBe(193);
+
   await page.goto(`/admin/conferences/${s.conferenceId}`);
   await expect(checklist).toContainText("5 of 5 done");
   await expect(page.getByRole("heading", { name: "Your conference is ready" })).toBeVisible();

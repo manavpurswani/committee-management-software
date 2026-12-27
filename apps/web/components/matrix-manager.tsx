@@ -4,10 +4,13 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { P5_EN, P5_ES, UN_MEMBERS_EN, UN_MEMBERS_ES } from "@/lib/un-members";
 
 interface CommitteeMatrix {
   id: string;
   name: string;
+  /** Country names come in this language. */
+  language: string;
   topics: { id: string; title: string; description: string | null; position: number }[];
   delegations: { id: string; name: string; taken: boolean }[];
 }
@@ -114,6 +117,23 @@ function CommitteeCard({ committee }: { committee: CommitteeMatrix }) {
           if (countries.trim()) void addCountries();
         }}
       >
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span className="text-neutral-600 dark:text-neutral-400">{t("fillWith")}</span>
+          <button
+            type="button"
+            onClick={() => setCountries((committee.language === "es" ? UN_MEMBERS_ES : UN_MEMBERS_EN).join("\n"))}
+            className="min-h-9 rounded-lg border border-neutral-300 px-2.5 hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-white/5"
+          >
+            {t("fillUn")}
+          </button>
+          <button
+            type="button"
+            onClick={() => setCountries((committee.language === "es" ? P5_ES : P5_EN).join("\n"))}
+            className="min-h-9 rounded-lg border border-neutral-300 px-2.5 hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-white/5"
+          >
+            {t("fillP5")}
+          </button>
+        </div>
         <textarea value={countries} onChange={(e) => setCountries(e.target.value)} rows={3} placeholder={t("countriesPlaceholder")} aria-label={t("countriesPlaceholder")} className={input} />
         <button type="submit" disabled={!countries.trim()} className="self-start rounded border border-neutral-300 px-3 py-1.5 text-sm disabled:opacity-50 dark:border-neutral-700">
           {t("addCountries")}

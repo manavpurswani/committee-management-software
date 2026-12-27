@@ -421,7 +421,10 @@
     "remove": "Quitar",
     "added": "Se agregaron {count}.",
     "nothingNew": "Ya estaban todos en la lista.",
-    "failed": "No funcionó."
+    "failed": "No funcionó.",
+    "fillWith": "Completar con:",
+    "fillUn": "Los 193 Estados miembros de la ONU",
+    "fillP5": "Los cinco miembros permanentes del Consejo de Seguridad"
   },
   "registrations": {
     "registrationTitle": "Inscripción de delegados",
