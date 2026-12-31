@@ -2,7 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+import { Button, inputClass } from "@/components/floor/ui";
 import { QrCode } from "@/components/qr-code";
 import { createClient } from "@/lib/supabase/client";
 import type { CommitteeRole, Database } from "@/lib/supabase/database.types";
@@ -16,6 +17,15 @@ type MemberRow = {
   email: string | null;
 };
 
+// The page origin, read after hydration so server and client render the same first frame.
+function useOrigin() {
+  return useSyncExternalStore(
+    () => () => {},
+    () => window.location.origin,
+    () => "",
+  );
+}
+
 function generateInviteCode() {
   const bytes = new Uint8Array(6);
   crypto.getRandomValues(bytes);
@@ -27,7 +37,9 @@ export function RosterManager({
   activeCommitteeId,
   invites,
   members,
+  conferenceName,
 }: {
+  conferenceName: string;
   committees: { id: string; name: string }[];
   activeCommitteeId: string | null;
   invites: Invite[];
@@ -36,6 +48,9 @@ export function RosterManager({
   const t = useTranslations("roster");
   const router = useRouter();
   const pathname = usePathname();
+  const origin = useOrigin();
+  const [copied, setCopied] = useState<string | null>(null);
+  const committeeName = committees.find((c) => c.id === activeCommitteeId)?.name ?? "";
 
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<CommitteeRole>("delegate");
@@ -87,19 +102,36 @@ export function RosterManager({
     router.refresh();
   }
 
-  if (committees.length === 0) {
-    return <p className="text-sm text-neutral-500">{t("noCommittees")}</p>;
+  // Dais sends no email, so the secretariat gets a ready message to paste into their own email or chat.
+  function inviteMessage(invite: Invite) {
+    const as = invite.delegation ? t(`asFor_${invite.role}`, { delegation: invite.delegation }) : t(`as_${invite.role}`);
+    return invite.email
+      ? t("messageEmail", { committee: committeeName, conference: conferenceName, as, url: `${origin}/sign-in`, email: invite.email })
+      : t("messageCode", { committee: committeeName, conference: conferenceName, as, url: `${origin}/join/${invite.invite_code}` });
   }
 
+  async function copy(invite: Invite) {
+    try {
+      await navigator.clipboard.writeText(inviteMessage(invite));
+      setCopied(invite.id);
+      setTimeout(() => setCopied((c) => (c === invite.id ? null : c)), 2500);
+    } catch {
+      setCopied(null);
+    }
+  }
+
+  if (committees.length === 0) {
+    return <p className="text-sm text-neutral-600 dark:text-neutral-400">{t("noCommittees")}</p>;
+  }
+
+  const pending = invites.filter((i) => i.status === "pending");
+  const past = invites.filter((i) => i.status !== "pending");
+
   return (
-    <div className="flex flex-col gap-6">
-      <label className="flex flex-col gap-1 text-sm">
+    <div className="flex flex-col gap-8">
+      <label className="flex max-w-sm flex-col gap-1 text-sm font-medium">
         {t("committeeLabel")}
-        <select
-          value={activeCommitteeId ?? ""}
-          onChange={(event) => handleCommitteeChange(event.target.value)}
-          className="rounded border border-neutral-300 px-3 py-2 dark:border-neutral-700 dark:bg-neutral-900"
-        >
+        <select value={activeCommitteeId ?? ""} onChange={(event) => handleCommitteeChange(event.target.value)} className={inputClass}>
           {committees.map((committee) => (
             <option key={committee.id} value={committee.id}>
               {committee.name}
@@ -108,146 +140,123 @@ export function RosterManager({
         </select>
       </label>
 
-      <div>
-        <h2 className="mb-2 text-sm font-semibold text-neutral-700 dark:text-neutral-300">
-          {t("membersTitle")}
-        </h2>
-        {members.length === 0 ? (
-          <p className="text-sm text-neutral-500">{t("noMembers")}</p>
-        ) : (
-          <ul className="flex flex-col gap-1">
-            {members.map((member) => (
-              <li key={member.id} className="text-sm">
-                <span className="font-medium">{member.displayName ?? member.email}</span>
-                {" · "}
-                {member.role}
-                {member.delegation ? ` (${member.delegation})` : ""}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-
-      <div>
-        <h2 className="mb-2 text-sm font-semibold text-neutral-700 dark:text-neutral-300">
-          {t("invitesTitle")}
-        </h2>
-        {invites.length === 0 ? (
-          <p className="text-sm text-neutral-500">{t("noInvites")}</p>
-        ) : (
-          <ul className="flex flex-col gap-2">
-            {invites.map((invite) => (
-              <li
-                key={invite.id}
-                className="flex items-center justify-between rounded border border-neutral-200 p-3 text-sm dark:border-neutral-800"
-              >
-                <div>
-                  <p className="font-medium">
-                    {invite.email ?? t("joinCodeLabel")}
-                    {invite.delegation ? ` · ${invite.delegation}` : ""}
-                  </p>
-                  <p className="text-neutral-500">
-                    {invite.role} · {invite.status}
-                  </p>
-                  {invite.invite_code && (
-                    <>
-                      <input
-                        readOnly
-                        value={`${typeof window !== "undefined" ? window.location.origin : ""}/join/${invite.invite_code}`}
-                        onFocus={(event) => event.currentTarget.select()}
-                        className="mt-1 w-full rounded border border-neutral-300 px-2 py-1 font-mono text-xs dark:border-neutral-700 dark:bg-neutral-900"
-                      />
-                      {invite.status === "pending" && typeof window !== "undefined" && (
-                        <div className="mt-2">
-                          <QrCode value={`${window.location.origin}/join/${invite.invite_code}`} size={96} />
-                        </div>
-                      )}
-                    </>
-                  )}
-                </div>
-                {invite.status === "pending" && (
-                  <button
-                    onClick={() => handleRevoke(invite.id)}
-                    className="text-red-600"
-                  >
-                    {t("revoke")}
-                  </button>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-
-      <div>
-        <h2 className="mb-2 text-sm font-semibold text-neutral-700 dark:text-neutral-300">
+      <section aria-labelledby="add-invite">
+        <h2 id="add-invite" className="mb-1 text-sm font-semibold text-neutral-700 dark:text-neutral-300">
           {t("addInviteTitle")}
         </h2>
-        <form onSubmit={handleAddInvite} className="flex flex-wrap items-end gap-2">
-          <label className="flex flex-col gap-1 text-sm">
+        <p className="mb-3 max-w-2xl text-sm text-neutral-600 dark:text-neutral-400">{t("addInviteHelp")}</p>
+        <form onSubmit={handleAddInvite} className="flex flex-wrap items-end gap-3">
+          <label className="flex flex-col gap-1 text-sm font-medium">
             {t("emailLabel")}
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              className="rounded border border-neutral-300 px-3 py-2 dark:border-neutral-700 dark:bg-neutral-900"
-            />
+            <input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="off" className={inputClass} />
           </label>
-          <label className="flex flex-col gap-1 text-sm">
+          <label className="flex flex-col gap-1 text-sm font-medium">
             {t("roleLabel")}
-            <select
-              value={role}
-              onChange={(event) => setRole(event.target.value as CommitteeRole)}
-              className="rounded border border-neutral-300 px-3 py-2 dark:border-neutral-700 dark:bg-neutral-900"
-            >
-              <option value="delegate">{t("roleDelegate")}</option>
-              <option value="chair">{t("roleChair")}</option>
-              <option value="observer">{t("roleObserver")}</option>
+            <select value={role} onChange={(event) => setRole(event.target.value as CommitteeRole)} className={inputClass}>
+              <option value="delegate">{t("role_delegate")}</option>
+              <option value="chair">{t("role_chair")}</option>
+              <option value="observer">{t("role_observer")}</option>
             </select>
           </label>
-          <label className="flex flex-col gap-1 text-sm">
+          <label className="flex flex-col gap-1 text-sm font-medium">
             {t("delegationLabel")}
-            <input
-              value={delegation}
-              onChange={(event) => setDelegation(event.target.value)}
-              placeholder={t("delegationPlaceholder")}
-              className="rounded border border-neutral-300 px-3 py-2 dark:border-neutral-700 dark:bg-neutral-900"
-            />
+            <input value={delegation} onChange={(event) => setDelegation(event.target.value)} placeholder={t("delegationPlaceholder")} className={inputClass} />
           </label>
-          <button
-            type="submit"
-            disabled={status === "saving"}
-            className="rounded bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-neutral-900"
-          >
+          <Button type="submit" variant="primary" disabled={status === "saving"}>
             {t("addInvite")}
-          </button>
+          </Button>
         </form>
-        <p className="mt-2 text-sm text-neutral-500">{t("addInviteHelp")}</p>
         {status === "error" && (
-          <p className="mt-1 text-sm text-red-600">{t("errorGeneric")}</p>
+          <p role="alert" className="mt-2 text-sm text-danger">
+            {t("errorGeneric")}
+          </p>
         )}
-      </div>
-
-      <div>
-        <h2 className="mb-2 text-sm font-semibold text-neutral-700 dark:text-neutral-300">
-          {t("joinCodeTitle")}
-        </h2>
-        <div className="flex gap-2">
-          <button
-            onClick={() => handleGenerateCode("chair")}
-            className="rounded border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700"
-          >
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <span className="text-sm text-neutral-600 dark:text-neutral-400">{t("joinCodeTitle")}:</span>
+          <Button size="sm" onClick={() => handleGenerateCode("chair")}>
             {t("generateChairCode")}
-          </button>
-          <button
-            onClick={() => handleGenerateCode("delegate")}
-            className="rounded border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700"
-          >
+          </Button>
+          <Button size="sm" onClick={() => handleGenerateCode("delegate")}>
             {t("generateDelegateCode")}
-          </button>
+          </Button>
         </div>
-      </div>
+      </section>
+
+      <section aria-labelledby="invites-title">
+        <h2 id="invites-title" className="mb-2 text-sm font-semibold text-neutral-700 dark:text-neutral-300">
+          {t("invitesTitle")} <span className="tabular font-normal text-neutral-600 dark:text-neutral-400">{pending.length}</span>
+        </h2>
+        {pending.length === 0 ? (
+          <p className="text-sm text-neutral-600 dark:text-neutral-400">{t("noInvites")}</p>
+        ) : (
+          <ul className="flex flex-col gap-2">
+            {pending.map((invite) => (
+              <li key={invite.id} className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-neutral-200 bg-white/80 p-3 text-sm dark:border-neutral-800 dark:bg-white/[0.03]">
+                <div className="min-w-0 flex-1">
+                  <p className="font-medium text-neutral-900 dark:text-neutral-100">
+                    {invite.email ?? (invite.role === "chair" ? t("chairCode") : t("delegateCode"))}
+                    {invite.delegation ? ` · ${invite.delegation}` : ""}
+                  </p>
+                  <p className="text-neutral-600 dark:text-neutral-400">{t(`role_${invite.role}`)}</p>
+                  {invite.invite_code && origin && (
+                    <div className="mt-2 flex flex-wrap items-start gap-3">
+                      <input
+                        readOnly
+                        aria-label={t("joinLinkLabel")}
+                        value={`${origin}/join/${invite.invite_code}`}
+                        onFocus={(event) => event.currentTarget.select()}
+                        className={`${inputClass} tabular w-72 max-w-full text-xs`}
+                      />
+                      <QrCode value={`${origin}/join/${invite.invite_code}`} size={96} />
+                    </div>
+                  )}
+                </div>
+                <div className="flex items-center gap-1">
+                  <Button size="sm" onClick={() => copy(invite)} disabled={!origin}>
+                    {copied === invite.id ? t("copied") : t("copyMessage")}
+                  </Button>
+                  <Button size="sm" variant="danger" onClick={() => handleRevoke(invite.id)}>
+                    {t("revoke")}
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        {past.length > 0 && (
+          <details className="mt-3 text-sm">
+            <summary className="cursor-pointer text-neutral-700 dark:text-neutral-300">{t("pastInvites", { count: past.length })}</summary>
+            <ul className="mt-2 flex flex-col gap-1 text-neutral-600 dark:text-neutral-400">
+              {past.map((invite) => (
+                <li key={invite.id}>
+                  {invite.email ?? (invite.role === "chair" ? t("chairCode") : t("delegateCode"))} · {t(`role_${invite.role}`)} · {t(`status_${invite.status}`)}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </section>
+
+      <section aria-labelledby="members-title">
+        <h2 id="members-title" className="mb-2 text-sm font-semibold text-neutral-700 dark:text-neutral-300">
+          {t("membersTitle")} <span className="tabular font-normal text-neutral-600 dark:text-neutral-400">{members.length}</span>
+        </h2>
+        {members.length === 0 ? (
+          <p className="text-sm text-neutral-600 dark:text-neutral-400">{t("noMembers")}</p>
+        ) : (
+          <ul className="divide-y divide-neutral-200 rounded-xl border border-neutral-200 bg-white/80 text-sm dark:divide-neutral-800 dark:border-neutral-800 dark:bg-white/[0.03]">
+            {members.map((member) => (
+              <li key={member.id} className="flex flex-wrap items-baseline justify-between gap-2 px-3 py-2">
+                <span className="font-medium text-neutral-900 dark:text-neutral-100">{member.displayName ?? member.email}</span>
+                <span className="text-neutral-600 dark:text-neutral-400">
+                  {t(`role_${member.role}`)}
+                  {member.delegation ? ` · ${member.delegation}` : ""}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }

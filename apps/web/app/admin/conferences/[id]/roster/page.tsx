@@ -15,6 +15,7 @@ export default async function RosterPage({
   const { committee: requestedCommitteeId } = await searchParams;
   const { supabase } = await requireConferenceAccess(id);
 
+  const { data: conference } = await supabase.from("conferences").select("name").eq("id", id).single();
   const { data: committees } = await supabase
     .from("committees")
     .select("id, name")
@@ -78,6 +79,7 @@ export default async function RosterPage({
 
   return (
     <RosterManager
+      conferenceName={conference?.name ?? ""}
       committees={committees ?? []}
       activeCommitteeId={activeCommitteeId}
       invites={invites}
