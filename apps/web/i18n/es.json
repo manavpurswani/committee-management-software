@@ -84,7 +84,9 @@
     "deleteError": "No se pudo eliminar la conferencia. Revisa el nombre e inténtalo de nuevo.",
     "tabRules": "Reglas",
     "tabSetup": "Configuración",
-    "tabRegistrationOnly": "Inscripción"
+    "tabRegistrationOnly": "Inscripción",
+    "timezoneLabel": "Zona horaria",
+    "timezoneHelp": "Donde se realiza la conferencia. El pase de lista y la asistencia empiezan de nuevo a medianoche en esta zona."
   },
   "rooms": {
     "nameLabel": "Nombre de la sala",

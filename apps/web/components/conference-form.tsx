@@ -27,6 +27,8 @@ export function ConferenceForm({ organizationId }: { organizationId: string }) {
         venue_name: venueName || null,
         start_date: startDate || null,
         end_date: endDate || null,
+        // Start with the organizer's own clock; they can change it on the conference page.
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
       })
       .select("id")
       .single();

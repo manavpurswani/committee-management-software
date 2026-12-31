@@ -84,7 +84,9 @@
     "deleteError": "Couldn't delete the conference. Check the name and try again.",
     "tabRules": "Rules",
     "tabSetup": "Setup",
-    "tabRegistrationOnly": "Registration"
+    "tabRegistrationOnly": "Registration",
+    "timezoneLabel": "Time zone",
+    "timezoneHelp": "Where the conference is held. Roll call and attendance start fresh at midnight in this zone."
   },
   "rooms": {
     "nameLabel": "Room name",

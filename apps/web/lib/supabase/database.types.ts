@@ -167,6 +167,8 @@ export interface Database {
           registration_open: boolean;
           registration_note: string | null;
           awards_published: boolean;
+          /** IANA zone, e.g. America/Montevideo. "Today" for attendance follows it. */
+          timezone: string;
         };
         Insert: Partial<Database["public"]["Tables"]["conferences"]["Row"]> & {
           organization_id: string;

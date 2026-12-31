@@ -44,4 +44,11 @@ test("setup checklist and rules presets", async ({ browser }) => {
   await page.goto(`/admin/conferences/${s.conferenceId}`);
   await expect(checklist).toContainText("5 of 5 done");
   await expect(page.getByRole("heading", { name: "Your conference is ready" })).toBeVisible();
+
+  // The conference keeps its own clock, so an evening roll call doesn't roll over to "tomorrow" in UTC.
+  await page.getByLabel("Time zone").selectOption("America/Montevideo");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect
+    .poll(async () => (await sb.from("conferences").select("timezone").eq("id", s.conferenceId).single()).data?.timezone)
+    .toBe("America/Montevideo");
 });

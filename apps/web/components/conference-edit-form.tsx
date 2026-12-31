@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { Database } from "@/lib/supabase/database.types";
 
@@ -15,6 +15,11 @@ export function ConferenceEditForm({ conference }: { conference: Conference }) {
   const [venueName, setVenueName] = useState(conference.venue_name ?? "");
   const [startDate, setStartDate] = useState(conference.start_date ?? "");
   const [endDate, setEndDate] = useState(conference.end_date ?? "");
+  const [timezone, setTimezone] = useState(conference.timezone ?? "UTC");
+  const zones = useMemo(() => {
+    const all = typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : [];
+    return all.includes(timezone) ? all : [timezone, ...all];
+  }, [timezone]);
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [archiving, setArchiving] = useState(false);
   const isArchived = conference.status === "archived";
@@ -45,6 +50,7 @@ export function ConferenceEditForm({ conference }: { conference: Conference }) {
         venue_name: venueName || null,
         start_date: startDate || null,
         end_date: endDate || null,
+        timezone,
       })
       .eq("id", conference.id);
 
@@ -98,6 +104,25 @@ export function ConferenceEditForm({ conference }: { conference: Conference }) {
           />
         </label>
       </div>
+
+      <label className="flex flex-col gap-1 text-sm">
+        {t("timezoneLabel")}
+        <select
+          value={timezone}
+          onChange={(event) => setTimezone(event.target.value)}
+          aria-describedby="timezone-help"
+          className="rounded border border-neutral-300 px-3 py-2 dark:border-neutral-700 dark:bg-neutral-900"
+        >
+          {zones.map((zone) => (
+            <option key={zone} value={zone}>
+              {zone.replaceAll("_", " ")}
+            </option>
+          ))}
+        </select>
+        <span id="timezone-help" className="text-xs text-neutral-600 dark:text-neutral-400">
+          {t("timezoneHelp")}
+        </span>
+      </label>
 
       <div className="flex items-center gap-3">
         <button

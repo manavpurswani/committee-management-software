@@ -1,6 +1,7 @@
 import "server-only";
 import type { FloorExtrasData } from "@/components/floor-extras";
 import { requireCommitteeAccess } from "@/lib/auth/committee-access";
+import { todayIn } from "@/lib/today";
 import { normalizeRules } from "@/lib/rules";
 import type { FeedbackAbout, MotionType, VoteTally } from "@/lib/supabase/database.types";
 import { listTypeFor, type FloorData, type FloorDelegation, type FloorMotion, type Session } from "./types";
@@ -15,21 +16,19 @@ const epoch = (iso: string) => new Date(iso).getTime() / 1000;
 export async function loadFloor(committeeId: string): Promise<FloorData> {
   const { supabase, appUserId, appUserDisplayName, membership, committee } = await requireCommitteeAccess(committeeId);
   const isChair = membership.role === "chair";
-  const sessionDate = new Date().toISOString().slice(0, 10);
 
   // ---- Wave 1: everything that doesn't depend on the session.
-  const [sessionRes, motionsRes, rosterRes, matrixRes, attendanceRes, requestsRes, driveRes, documentsRes, announcementsRes, conferenceRes, topicsRes, notesRes, submissionsRes, awardsRes, feedbackRes] =
+  const [sessionRes, motionsRes, rosterRes, matrixRes, requestsRes, driveRes, documentsRes, announcementsRes, conferenceRes, topicsRes, notesRes, submissionsRes, awardsRes, feedbackRes] =
     await Promise.all([
       supabase.from("sessions").select("*").eq("committee_id", committeeId).eq("status", "active").order("started_at", { ascending: false }).limit(1).maybeSingle(),
       supabase.from("motions").select("*").eq("committee_id", committeeId).order("created_at", { ascending: false }).limit(60),
       supabase.from("committee_members").select("user_id, delegation, role").eq("committee_id", committeeId),
       supabase.from("delegations").select("name").eq("committee_id", committeeId).order("name"),
-      supabase.from("attendance").select("delegate_id, delegation, present, present_and_voting").eq("committee_id", committeeId).eq("session_date", sessionDate),
       supabase.from("requests").select("*").eq("committee_id", committeeId).order("created_at", { ascending: true }),
       supabase.rpc("committee_has_drive", { comm_id: committeeId }),
       supabase.from("documents").select("*").eq("committee_id", committeeId).order("created_at", { ascending: false }),
       supabase.from("announcements").select("*").eq("conference_id", committee.conference_id).or(`committee_id.eq.${committeeId},committee_id.is.null`).order("created_at", { ascending: false }),
-      supabase.from("conferences").select("rules, awards_published").eq("id", committee.conference_id).maybeSingle(),
+      supabase.from("conferences").select("rules, awards_published, timezone").eq("id", committee.conference_id).maybeSingle(),
       supabase.from("committee_topics").select("id, title, description").eq("committee_id", committeeId).order("position"),
       supabase.from("notes").select("*").eq("committee_id", committeeId).order("created_at", { ascending: false }).limit(80),
       supabase.from("submissions").select("*").eq("committee_id", committeeId).order("created_at", { ascending: false }),
@@ -68,12 +67,15 @@ export async function loadFloor(committeeId: string): Promise<FloorData> {
       ...(requestsRes.data ?? []).map((r) => r.delegate_id).filter((v): v is string => Boolean(v)),
     ])
   );
-  const [speakersRes, votesRes, usersRes] = await Promise.all([
+  // Attendance is kept per day, and the day is the conference's, not the server's.
+  const sessionDate = todayIn(conferenceRes.data?.timezone ?? "UTC");
+  const [speakersRes, votesRes, usersRes, attendanceRes] = await Promise.all([
     session && listType
       ? supabase.from("speakers_list").select("*").eq("session_id", session.id).eq("list_type", listType).in("status", ["waiting", "speaking"])
       : Promise.resolve({ data: [] as never[] }),
     activeVoteRow ? supabase.from("votes").select("delegate_id, delegation, value").eq("motion_id", activeVoteRow.id) : Promise.resolve({ data: [] as never[] }),
     nameIds.length ? supabase.from("users").select("id, display_name").in("id", nameIds) : Promise.resolve({ data: [] as { id: string; display_name: string }[] }),
+    supabase.from("attendance").select("delegate_id, delegation, present, present_and_voting").eq("committee_id", committeeId).eq("session_date", sessionDate),
   ]);
 
   const nameOf = (userId: string | null) => (userId ? usersRes.data?.find((u) => u.id === userId)?.display_name ?? null : null);
