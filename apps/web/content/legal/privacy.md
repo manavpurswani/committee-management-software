@@ -55,9 +55,9 @@ We do not sell your personal information, use it for advertising, or use it to t
 
 - **Everyone in your committee** sees your delegation, your place on the speakers list, the motions you raise, attendance, vote counts and how each delegation voted in a roll-call vote.
 - **The room display**, a screen the chairs can put up in the room, shows the committee name, who is speaking, the speakers list and the current vote. Anyone with its link can see it.
-- **Your chairs** see your requests, notes sent within the committee (they can hold a note back), and papers you submit.
+- **Your chairs** see your requests, notes sent within the committee (they can hold a note back), and papers you submit. They can download attendance and speaking time for their committee as a spreadsheet.
 - **The other delegate** you send a note to sees it.
-- **The conference organizers** see registrations, rosters and feedback for their conference. They see feedback without names. The database records the author only so each person can answer once, and the secretariat cannot read that record.
+- **The conference organizers** see registrations, rosters and feedback for their conference. They see feedback without names. The database records the author only so each person can answer once, and the secretariat cannot read that record. Organizers can download registrations, and awards with each winner's school, as spreadsheets, for example to send each school its own list. Once downloaded, those files are in the organizers' hands.
 - **Awards** are shown to the committee.
 
 ## Retention
