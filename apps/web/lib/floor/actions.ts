@@ -137,6 +137,7 @@ export async function approveMotion(motion: FloorMotion, sessionId: string, chai
     .update({ status: isVote ? "in_vote" : "approved", resolved_at: now(), resolved_by: chairId })
     .eq("id", motion.id);
   if (error) return fail(error);
+  if (isVote) return pauseForVote(sessionId);
   const update = sessionUpdateFor({ motion_type: motion.type, params: motion.params } as never);
   if (update) {
     await client.from("speakers_list").update({ status: "done", finished_at: now() }).eq("session_id", sessionId).eq("status", "speaking");
@@ -146,15 +147,23 @@ export async function approveMotion(motion: FloorMotion, sessionId: string, chai
   return { error: null } as Result;
 }
 
+// Nobody speaks during a vote, so the speaker's clock and the caucus clock stop
+// while it's open and pick up where they were when it closes.
+async function pauseForVote(sessionId: string) {
+  const { error } = await db().rpc("set_session_paused", { sess: sessionId, pause: true });
+  return fail(error);
+}
+
 /** Out of order, withdrawn, or failed a vote of the chair. */
 export async function rejectMotion(id: string, chairId: string) {
   const { error } = await db().from("motions").update({ status: "rejected", resolved_at: now(), resolved_by: chairId }).eq("id", id);
   return fail(error);
 }
 
-export async function openVote(id: string) {
+export async function openVote(id: string, sessionId: string) {
   const { error } = await db().from("motions").update({ status: "in_vote" }).eq("id", id);
-  return fail(error);
+  if (error) return fail(error);
+  return pauseForVote(sessionId);
 }
 
 // ------------------------------------------------------------------- votes
@@ -200,7 +209,9 @@ export async function closeVote(motion: FloorMotion, sessionId: string, chairId:
       return fail(res.error);
     }
   }
-  return { error: null } as Result;
+  // Nothing changed on the floor: the clocks carry on from where they stopped.
+  const res = await client.rpc("set_session_paused", { sess: sessionId, pause: false });
+  return fail(res.error);
 }
 
 // -------------------------------------------------------------- attendance

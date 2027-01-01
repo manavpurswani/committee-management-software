@@ -86,7 +86,7 @@ export function MotionsPanel({ data }: { data: FloorData }) {
                 </div>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {votable && (
-                    <Button size="sm" variant="primary" disabled={busy || voteOpen} title={voteOpen ? tm("voteOpen") : undefined} onClick={() => run(() => openVote(m.id))}>
+                    <Button size="sm" variant="primary" disabled={busy || voteOpen} title={voteOpen ? tm("voteOpen") : undefined} onClick={() => run(() => openVote(m.id, session.id))}>
                       {t("putToVote")}
                     </Button>
                   )}

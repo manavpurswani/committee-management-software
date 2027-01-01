@@ -93,6 +93,8 @@ test("a live committee session across chairs, phones and the room display", asyn
   await expect(chair.getByRole("list", { name: "Motions on the floor" })).toContainText(COUNTRIES[1], { timeout: 10_000 });
   await chair.getByRole("button", { name: "Put to a vote" }).click();
   await expect(phones[2].getByText("Vote now", { exact: true })).toBeVisible({ timeout: 10_000 });
+  // Nobody speaks during a vote: the clock stops.
+  await expect(display.getByText("Paused")).toBeVisible({ timeout: 10_000 });
   await shot(phones[2], "floor-05-phone-vote");
   // Brazil is still on the Motions tab: the banner takes them to the vote.
   await phones[1].getByRole("button", { name: "Go to the vote" }).click();
