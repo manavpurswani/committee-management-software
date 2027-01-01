@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { createDriveFolder } from "@/lib/drive/client";
 import { encryptToken } from "@/lib/drive/encryption";
@@ -5,6 +6,13 @@ import { createClient } from "@/lib/supabase/server";
 
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const OAUTH_STATE_COOKIE = "drive_oauth_state";
+
+/** Constant-time comparison, so response time says nothing about how much of the nonce matched. */
+function sameSecret(a: string, b: string) {
+  const x = Buffer.from(a);
+  const y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
+}
 
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
@@ -23,7 +31,7 @@ export async function GET(request: NextRequest) {
   // Comparing the state nonce against the httpOnly cookie set in /connect
   // closes that: only the browser that initiated the flow holds it.
   const expectedNonce = request.cookies.get(OAUTH_STATE_COOKIE)?.value;
-  if (!expectedNonce || expectedNonce !== nonce) {
+  if (!expectedNonce || !nonce || !sameSecret(expectedNonce, nonce)) {
     return NextResponse.json({ error: "invalid_state" }, { status: 400 });
   }
 
