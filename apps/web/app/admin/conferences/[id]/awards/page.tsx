@@ -19,7 +19,13 @@ export default async function AwardsPage({ params }: { params: Promise<{ id: str
 
   return (
     <div className="flex flex-col gap-6">
-      <p className="text-sm text-neutral-500">{t("intro")}</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <p className="max-w-2xl text-sm text-neutral-600 dark:text-neutral-400">{t("intro")}</p>
+        <a href={`/api/export/conference?conferenceId=${id}&kind=awards`} download className="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 bg-white px-3 text-sm font-medium hover:bg-neutral-100 dark:border-neutral-700 dark:bg-white/5 dark:hover:bg-white/10">
+          {t("downloadAwards")}
+        </a>
+      </div>
+      <p className="-mt-3 text-xs text-neutral-600 dark:text-neutral-400">{t("downloadAwardsHelp")}</p>
       {(committees ?? []).map((c) => {
         const mine = (awards ?? []).filter((a) => a.committee_id === c.id);
         const fb = (feedback ?? []).filter((f) => f.committee_id === c.id);
@@ -30,7 +36,7 @@ export default async function AwardsPage({ params }: { params: Promise<{ id: str
         return (
           <section key={c.id} className="rounded-lg border border-neutral-200 p-4 dark:border-neutral-800">
             <h2 className="mb-2 text-lg font-semibold">{c.name}</h2>
-            <h3 className="text-sm font-semibold uppercase text-neutral-500">{t("awards")}</h3>
+            <h3 className="text-sm font-semibold text-neutral-700 dark:text-neutral-300">{t("awards")}</h3>
             {mine.length === 0 ? (
               <p className="mb-3 text-sm text-neutral-500">{t("noAwards")}</p>
             ) : (

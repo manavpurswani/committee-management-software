@@ -478,7 +478,8 @@
     "rulesSaved": "Reglas guardadas.",
     "awardsTitle": "Premios",
     "publishAwards": "Publicar los premios a los delegados",
-    "failed": "No funcionó."
+    "failed": "No funcionó.",
+    "downloadAll": "Descargar todas las inscripciones (CSV)"
   },
   "awardsAdmin": {
     "intro": "Los premios que dieron las mesas y las opiniones de los delegados. Las opiniones son anónimas para las mesas.",
@@ -488,7 +489,9 @@
     "averages": "Mesa {chair} · Comité {committee} · Conferencia {conference}",
     "about_chair": "Mesa",
     "about_committee": "Comité",
-    "about_conference": "Conferencia"
+    "about_conference": "Conferencia",
+    "downloadAwards": "Descargar premios (CSV)",
+    "downloadAwardsHelp": "Incluye el colegio de cada ganador según su inscripción, para que envíes a cada docente a cargo su propia lista."
   },
   "register": {
     "title": "Inscripción a {conference}",

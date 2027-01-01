@@ -645,6 +645,10 @@ export interface Database {
         Args: { comm_id: string };
         Returns: boolean;
       };
+      is_org_admin_of_conference: {
+        Args: { conf_id: string };
+        Returns: boolean;
+      };
     };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;

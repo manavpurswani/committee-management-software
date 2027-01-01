@@ -101,7 +101,12 @@ export function RegistrationsManager({
       </section>
 
       <section className="rounded-lg border border-neutral-200 p-4 dark:border-neutral-800">
-        <h2 className="mb-2 text-lg font-semibold">{t("pendingTitle", { count: pending.length })}</h2>
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-semibold">{t("pendingTitle", { count: pending.length })}</h2>
+          <a href={`/api/export/conference?conferenceId=${conferenceId}&kind=registrations`} download className="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 bg-white px-3 text-sm font-medium hover:bg-neutral-100 dark:border-neutral-700 dark:bg-white/5 dark:hover:bg-white/10">
+            {t("downloadAll")}
+          </a>
+        </div>
         {pending.length === 0 ? (
           <p className="text-sm text-neutral-500">{t("noPending")}</p>
         ) : (

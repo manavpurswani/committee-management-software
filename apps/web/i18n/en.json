@@ -478,7 +478,8 @@
     "rulesSaved": "Rules saved.",
     "awardsTitle": "Awards",
     "publishAwards": "Publish awards to delegates",
-    "failed": "That didn't work."
+    "failed": "That didn't work.",
+    "downloadAll": "Download all registrations (CSV)"
   },
   "awardsAdmin": {
     "intro": "Awards chairs gave, and delegates' feedback. Feedback is anonymous to chairs.",
@@ -488,7 +489,9 @@
     "averages": "Chair {chair} · Committee {committee} · Conference {conference}",
     "about_chair": "Chair",
     "about_committee": "Committee",
-    "about_conference": "Conference"
+    "about_conference": "Conference",
+    "downloadAwards": "Download awards (CSV)",
+    "downloadAwardsHelp": "Includes each winner's school from registration, so you can send every faculty advisor their own list."
   },
   "register": {
     "title": "Register for {conference}",
