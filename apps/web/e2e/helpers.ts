@@ -29,6 +29,21 @@ export function admin() {
   });
 }
 
+/** A browser-side client: the public key, optionally signed in as a synthetic user. What an attacker has. */
+export async function publicClient(email?: string) {
+  const sb = createClient(SUPABASE_URL, ANON, {
+    auth: { persistSession: false },
+    realtime: { transport: WebSocket as unknown as typeof globalThis.WebSocket },
+  });
+  if (email) {
+    await ensureUser(email, email.split("@")[0]);
+    const { data, error } = await sb.auth.signInWithPassword({ email, password: PASSWORD });
+    if (error) throw error;
+    await sb.realtime.setAuth(data.session!.access_token);
+  }
+  return sb;
+}
+
 /** A synthetic account with a confirmed email (created on first use). */
 export async function ensureUser(email: string, fullName: string) {
   const sb = admin();

@@ -67,7 +67,8 @@ export function useFloorSync(committeeId: string, activeMotionId: string | null,
       if (cancelled) return;
 
       const ch = supabase.channel(`committee:${committeeId}`, {
-        config: { presence: presenceUser ? { key: presenceUser.userId } : undefined },
+        // Private: only members of this committee may join, only its chairs announce presence.
+        config: { private: true, presence: presenceUser ? { key: presenceUser.userId } : undefined },
       });
       for (const table of TABLES) {
         ch.on("postgres_changes", { event: "*", schema: "public", table, filter: `committee_id=eq.${committeeId}` }, refresh);
