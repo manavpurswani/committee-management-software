@@ -4,6 +4,9 @@
   "packageManager": "pnpm@10.30.0",
   "scripts": {
     "dev": "pnpm --filter web dev",
+    "db:start": "docker network inspect dais-loopback >/dev/null 2>&1 || docker network create -o com.docker.network.bridge.host_binding_ipv4=127.0.0.1 dais-loopback; supabase start --network-id dais-loopback",
+    "db:test": "supabase test db --network-id dais-loopback",
+    "db:stop": "supabase stop",
     "build": "pnpm --filter web build",
     "lint": "pnpm --filter web lint",
     "type-check": "pnpm --filter web type-check",

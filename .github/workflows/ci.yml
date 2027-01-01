@@ -42,6 +42,5 @@ jobs:
         with:
           version: latest
 
-      - run: supabase init --force
       - run: supabase db start
       - run: supabase test db

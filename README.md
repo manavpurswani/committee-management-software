@@ -110,6 +110,31 @@ pnpm dev
 Visit `http://localhost:3000`. You'll be redirected to sign in, then to an
 empty admin dashboard where you can create your organization.
 
+`pnpm dev` listens on `127.0.0.1` only, so nobody else on your Wi-Fi can
+reach your dev server. To try the delegate screens on a real phone, run
+`pnpm --filter web exec next dev -H 0.0.0.0` on a network you trust, and
+stop it afterwards.
+
+### 6. Local database and tests (optional)
+
+The end-to-end tests and the database tests run against a local Supabase
+stack in Docker, configured by `supabase/config.jsonc`:
+
+```
+pnpm db:start     # local Supabase, published on 127.0.0.1 only
+pnpm db:test      # pgTAP tests in supabase/tests
+pnpm db:stop
+```
+
+By default the Supabase CLI publishes the local database, API and mail
+catcher on every network interface, with well-known passwords.
+`pnpm db:start` runs it on a Docker network created with
+`com.docker.network.bridge.host_binding_ipv4=127.0.0.1`, as the Supabase
+local development guide recommends, so they stay on your machine. Check
+with `lsof -nP -iTCP -sTCP:LISTEN`: every Supabase port should show
+`127.0.0.1`. This holds on Colima and Linux Docker. Docker Desktop has been
+reported to ignore the option (supabase/cli#1397), so check there too.
+
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
