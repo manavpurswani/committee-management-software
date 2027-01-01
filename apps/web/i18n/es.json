@@ -288,7 +288,10 @@
     "type_resolution": "Resolución",
     "type_amendment": "Enmienda",
     "type_position_paper": "Documento de posición",
-    "type_other": "Otro"
+    "type_other": "Otro",
+    "fileHelp": "PDF, Word, OpenDocument, texto o diapositivas, hasta 8 MB.",
+    "errorTooLarge": "Ese archivo pesa más de 8 MB. Exporta un PDF más liviano e inténtalo de nuevo.",
+    "errorFileType": "Ese tipo de archivo no se puede compartir aquí. Usa un PDF, Word, OpenDocument o un archivo de texto."
   },
   "dashboard": {
     "empty": "Todavía no hay comités en esta conferencia.",

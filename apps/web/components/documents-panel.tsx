@@ -28,7 +28,7 @@ export function DocumentsPanel({
   const [title, setTitle] = useState("");
   const [docType, setDocType] = useState<DocType>("position_paper");
   const [file, setFile] = useState<File | null>(null);
-  const [status, setStatus] = useState<"idle" | "uploading" | "error" | "reauth">("idle");
+  const [status, setStatus] = useState<"idle" | "uploading" | "error" | "reauth" | "too_large" | "file_type">("idle");
 
   async function handleUpload(event: React.FormEvent) {
     event.preventDefault();
@@ -45,7 +45,9 @@ export function DocumentsPanel({
 
     if (!response.ok) {
       const body = await response.json().catch(() => ({}));
-      setStatus(body.error === "drive_reauth_required" ? "reauth" : "error");
+      setStatus(
+        body.error === "drive_reauth_required" ? "reauth" : body.error === "too_large" ? "too_large" : body.error === "file_type" ? "file_type" : "error",
+      );
       return;
     }
 
@@ -122,9 +124,12 @@ export function DocumentsPanel({
             <input
               required
               type="file"
+              accept=".pdf,.doc,.docx,.odt,.rtf,.txt,.ppt,.pptx,.odp,.xls,.xlsx,.ods"
+              aria-describedby="file-help"
               onChange={(event) => setFile(event.target.files?.[0] ?? null)}
               className="text-sm"
             />
+            <span id="file-help" className="text-xs text-neutral-600 dark:text-neutral-400">{t("fileHelp")}</span>
           </label>
           <button
             type="submit"
@@ -138,6 +143,8 @@ export function DocumentsPanel({
 
       {status === "error" && <p className="text-sm text-red-600">{t("errorGeneric")}</p>}
       {status === "reauth" && <p className="text-sm text-red-600">{t("errorReauth")}</p>}
+      {status === "too_large" && <p role="alert" className="text-sm text-danger">{t("errorTooLarge")}</p>}
+      {status === "file_type" && <p role="alert" className="text-sm text-danger">{t("errorFileType")}</p>}
     </div>
   );
 }

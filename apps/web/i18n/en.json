@@ -288,7 +288,10 @@
     "type_resolution": "Resolution",
     "type_amendment": "Amendment",
     "type_position_paper": "Position paper",
-    "type_other": "Other"
+    "type_other": "Other",
+    "fileHelp": "PDF, Word, OpenDocument, text or slides, up to 8 MB.",
+    "errorTooLarge": "That file is over 8 MB. Export a smaller PDF and try again.",
+    "errorFileType": "That file type can't be shared here. Use a PDF, Word, OpenDocument or text file."
   },
   "dashboard": {
     "empty": "No committees in this conference yet.",
